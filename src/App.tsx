@@ -7,9 +7,11 @@ import {
   ReactFlowProvider,
   SelectionMode,
   useReactFlow,
+  type EdgeTypes,
   type NodeTypes,
 } from '@xyflow/react';
 import { CustomNode } from './components/CustomNode';
+import { DeletableEdge } from './components/DeletableEdge';
 import { GroupNode } from './components/GroupNode';
 import { CopyIcon, GroupFrameIcon } from './components/Icons';
 import { InspectorPanel } from './components/InspectorPanel';
@@ -39,6 +41,14 @@ const nodeTypes: NodeTypes = {
   groupBox: GroupNode,
 };
 
+const edgeTypes: EdgeTypes = {
+  deletable: DeletableEdge,
+};
+
+const defaultEdgeOptions = {
+  type: 'deletable',
+};
+
 function StudioCanvas() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
@@ -50,6 +60,7 @@ function StudioCanvas() {
   const onNodesChange = useWorkflowStore((s) => s.onNodesChange);
   const onEdgesChange = useWorkflowStore((s) => s.onEdgesChange);
   const onConnect = useWorkflowStore((s) => s.onConnect);
+  const deleteEdge = useWorkflowStore((s) => s.deleteEdge);
   const selectNode = useWorkflowStore((s) => s.selectNode);
   const addNode = useWorkflowStore((s) => s.addNode);
   const loadPreset = useWorkflowStore((s) => s.loadPreset);
@@ -251,9 +262,12 @@ function StudioCanvas() {
               nodes={nodes}
               edges={edges}
               nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              defaultEdgeOptions={defaultEdgeOptions}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onConnect={onConnect}
+              onEdgeDoubleClick={(_e, edge) => deleteEdge(edge.id)}
               onNodeClick={(_e, node) => selectNode(node.id)}
               onPaneClick={() => selectNode(null)}
               fitView

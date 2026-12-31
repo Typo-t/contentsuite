@@ -70,6 +70,7 @@ interface WorkflowStore {
   updateNodeLabel: (id: string, label: string) => void;
   updateNodeConfig: (id: string, partial: Partial<NodeConfig>) => void;
   deleteNode: (id: string) => void;
+  deleteEdge: (id: string) => void;
   copySelected: () => void;
   pasteClipboard: () => void;
   groupSelectedNodes: (title?: string) => void;
@@ -354,6 +355,14 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
         selectedNodeId: selectedNodeId === id ? null : selectedNodeId,
       });
       showToast('info', `„${target.data.label}“ entfernt (Strg+Z zum Rückgängigmachen).`);
+    },
+
+    deleteEdge: (id) => {
+      const { edges, showToast } = get();
+      if (!edges.some((e) => e.id === id)) return;
+      pushHistory();
+      set({ edges: edges.filter((e) => e.id !== id) });
+      showToast('info', 'Verbindung getrennt (Strg+Z zum Rückgängigmachen).');
     },
 
     copySelected: () => {
