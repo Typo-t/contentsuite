@@ -25,10 +25,11 @@ function getNodePreviewText(nodeData: StudioNode['data']): string {
       if (count === 0) return 'Mehrere Bilder hochladen…';
       return `${count} ${count === 1 ? 'Bild' : 'Bilder'} (${config.batchMode === 'parallel' ? 'parallel' : 'nacheinander'})`;
     }
-    case 'faceLock':
-      return config.lockStrength === 'balanced'
-        ? 'Ausgewogen · Gesichts-Proportionen'
-        : 'Strikt · Abstände, Asymmetrie & Anti-Beautify';
+    case 'faceLock': {
+      const mode =
+        config.faceLockMode === 'per-photo-batch' ? 'Batch (1:1)' : 'Multi-Angle Fusion';
+      return `${mode} · ${config.lockStrength === 'balanced' ? 'Ausgewogen' : 'Strikt Asymmetrie'}`;
+    }
     case 'realismControl': {
       const grain = config.grainLevel ?? 65;
       const blur = config.motionBlur ?? 18;

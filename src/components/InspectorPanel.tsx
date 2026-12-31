@@ -747,6 +747,31 @@ export function InspectorPanel() {
         {node.data.kind === 'faceLock' && (
           <>
             <div className="field">
+              <label htmlFor="cfg-facelock-mode" className="field__label">
+                Bulk-Modus
+              </label>
+              <select
+                id="cfg-facelock-mode"
+                className="field__select"
+                value={config.faceLockMode || 'multi-angle-single-person'}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, {
+                    faceLockMode: e.target.value as
+                      | 'multi-angle-single-person'
+                      | 'per-photo-batch',
+                  })
+                }
+              >
+                <option value="multi-angle-single-person">
+                  Multi-Angle Fusion (alle Fotos = 1 Person · beste Treue)
+                </option>
+                <option value="per-photo-batch">
+                  Einzel-Batch (jedes Foto = eigener Shot)
+                </option>
+              </select>
+            </div>
+
+            <div className="field">
               <label htmlFor="cfg-lock-strength" className="field__label">
                 Gesichts-Treue
               </label>
@@ -867,16 +892,18 @@ export function InspectorPanel() {
               <select
                 id="cfg-lighting-style"
                 className="field__select"
-                value={config.lightingStyle || 'diffused-natural'}
+                value={config.lightingStyle || 'from-reference'}
                 onChange={(e) =>
                   updateNodeConfig(node.id, {
                     lightingStyle: e.target.value as typeof config.lightingStyle,
                   })
                 }
               >
+                <option value="from-reference">Aus Referenz-Shot übernehmen (kein Konflikt)</option>
                 <option value="diffused-natural">Diffuses natürliches Tageslicht (bewölkt)</option>
                 <option value="window-side">Weiches 45°-Fensterlicht mit Schattenabfall</option>
                 <option value="hard-sun">Hartes direktes Tageslicht (Editorial-Kontrast)</option>
+                <option value="direct-flash">Direct On-Camera Flash (roher Snapshot)</option>
                 <option value="ambient-mixed">Echtes Raum-/Umgebungslicht ohne Studio-Fill</option>
               </select>
             </div>
@@ -909,13 +936,14 @@ export function InspectorPanel() {
               <select
                 id="cfg-lens-profile"
                 className="field__select"
-                value={config.lensProfile || '35mm-f2'}
+                value={config.lensProfile || 'from-reference'}
                 onChange={(e) =>
                   updateNodeConfig(node.id, {
                     lensProfile: e.target.value as typeof config.lensProfile,
                   })
                 }
               >
+                <option value="from-reference">Aus Referenz-Shot übernehmen (kein Konflikt)</option>
                 <option value="35mm-f2">35mm f/2 (Reportage / Street)</option>
                 <option value="50mm-f18">50mm f/1.8 (Natürlich)</option>
                 <option value="85mm-f18">85mm f/1.8 (Porträt-Bokeh)</option>
@@ -1068,9 +1096,29 @@ export function InspectorPanel() {
               </div>
 
               <div className="field">
-                <label htmlFor="cfg-style" className="field__label">
-                  Bild-Stil
+                <label htmlFor="cfg-img-size" className="field__label">
+                  Auflösung
                 </label>
+                <select
+                  id="cfg-img-size"
+                  className="field__select"
+                  value={config.imageSize || '2K'}
+                  onChange={(e) =>
+                    updateNodeConfig(node.id, {
+                      imageSize: e.target.value as '1K' | '2K',
+                    })
+                  }
+                >
+                  <option value="2K">2K (4× mehr Gesichts-Pixel · Pro)</option>
+                  <option value="1K">1K (Standard · schnell)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="cfg-style" className="field__label">
+                Bild-Stil
+              </label>
                 <select
                   id="cfg-style"
                   className="field__select"
@@ -1087,7 +1135,6 @@ export function InspectorPanel() {
                   <option value="custom">Nur eigener Prompt</option>
                 </select>
               </div>
-            </div>
 
             <div className="field">
               <label htmlFor="cfg-brand-color" className="field__label">

@@ -66,6 +66,7 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
       { id: 'out-text', label: 'Gesichts-Spec', type: 'text' },
     ],
     defaultConfig: {
+      faceLockMode: 'multi-angle-single-person',
       lockStrength: 'strict-asymmetry',
       antiBeautify: true,
       preserveHairAndBeard: true,
@@ -83,9 +84,9 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
       grainLevel: 65,
       motionBlur: 18,
       skinDetail: 88,
-      lightingStyle: 'diffused-natural',
+      lightingStyle: 'from-reference',
       expressionStyle: 'candid-unposed',
-      lensProfile: '35mm-f2',
+      lensProfile: 'from-reference',
     },
   },
   webResearch: {
@@ -133,6 +134,7 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
     defaultConfig: {
       prompt: '',
       aspectRatio: '4:5',
+      imageSize: '2K',
       stylePreset: 'editorial-35mm',
       brandColorHint: 'Warme Neutraltöne mit dezentem Kupfer/Amber-Akzent',
     },

@@ -74,6 +74,7 @@ export interface NodeConfig {
   groupTint?: 'neutral' | 'amber' | 'blue' | 'green';
 
   // Face Lock (Biometrie & Asymmetrie)
+  faceLockMode?: 'multi-angle-single-person' | 'per-photo-batch';
   lockStrength?: 'strict-asymmetry' | 'balanced';
   antiBeautify?: boolean;
   preserveHairAndBeard?: boolean;
@@ -82,9 +83,15 @@ export interface NodeConfig {
   grainLevel?: number;
   motionBlur?: number;
   skinDetail?: number;
-  lightingStyle?: 'diffused-natural' | 'window-side' | 'hard-sun' | 'ambient-mixed';
+  lightingStyle?:
+    | 'from-reference'
+    | 'diffused-natural'
+    | 'window-side'
+    | 'hard-sun'
+    | 'direct-flash'
+    | 'ambient-mixed';
   expressionStyle?: 'candid-unposed' | 'relaxed-micro' | 'focused-raw' | 'subtle-smile';
-  lensProfile?: '35mm-f2' | '50mm-f18' | '85mm-f18' | '28mm-raw';
+  lensProfile?: 'from-reference' | '35mm-f2' | '50mm-f18' | '85mm-f18' | '28mm-raw';
 
   // Web Research
   query?: string;
@@ -98,6 +105,7 @@ export interface NodeConfig {
   // Image Generator (Nano Banana)
   prompt?: string;
   aspectRatio?: '4:5' | '1:1' | '16:9' | '9:16' | '3:2';
+  imageSize?: '1K' | '2K';
   stylePreset?: 'editorial-35mm' | 'clean-studio' | 'minimal-product' | 'custom';
   brandColorHint?: string;
 
