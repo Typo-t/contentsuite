@@ -743,6 +743,131 @@ export function InspectorPanel() {
           </>
         )}
 
+        {/* REALISM / NATÜRLICHKEIT CONTROL */}
+        {node.data.kind === 'realismControl' && (
+          <>
+            <div className="field">
+              <div className="slider-head">
+                <label htmlFor="cfg-grain" className="field__label">
+                  Filmkorn / Grain
+                </label>
+                <span className="slider-val">{config.grainLevel ?? 65}%</span>
+              </div>
+              <input
+                id="cfg-grain"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                className="slider-input"
+                value={config.grainLevel ?? 65}
+                onChange={(e) => updateNodeConfig(node.id, { grainLevel: Number(e.target.value) })}
+              />
+            </div>
+
+            <div className="field">
+              <div className="slider-head">
+                <label htmlFor="cfg-motion-blur" className="field__label">
+                  Bewegungsunschärfe (Motion Blur)
+                </label>
+                <span className="slider-val">{config.motionBlur ?? 18}%</span>
+              </div>
+              <input
+                id="cfg-motion-blur"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                className="slider-input"
+                value={config.motionBlur ?? 18}
+                onChange={(e) => updateNodeConfig(node.id, { motionBlur: Number(e.target.value) })}
+              />
+            </div>
+
+            <div className="field">
+              <div className="slider-head">
+                <label htmlFor="cfg-skin-detail" className="field__label">
+                  Haut, Poren & Mimikfalten
+                </label>
+                <span className="slider-val">{config.skinDetail ?? 88}%</span>
+              </div>
+              <input
+                id="cfg-skin-detail"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                className="slider-input"
+                value={config.skinDetail ?? 88}
+                onChange={(e) => updateNodeConfig(node.id, { skinDetail: Number(e.target.value) })}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="cfg-lighting-style" className="field__label">
+                Lichtverhältnisse
+              </label>
+              <select
+                id="cfg-lighting-style"
+                className="field__select"
+                value={config.lightingStyle || 'diffused-natural'}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, {
+                    lightingStyle: e.target.value as typeof config.lightingStyle,
+                  })
+                }
+              >
+                <option value="diffused-natural">Diffuses natürliches Tageslicht (bewölkt)</option>
+                <option value="window-side">Weiches 45°-Fensterlicht mit Schattenabfall</option>
+                <option value="hard-sun">Hartes direktes Tageslicht (Editorial-Kontrast)</option>
+                <option value="ambient-mixed">Echtes Raum-/Umgebungslicht ohne Studio-Fill</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="cfg-expression-style" className="field__label">
+                Realistische Mimik
+              </label>
+              <select
+                id="cfg-expression-style"
+                className="field__select"
+                value={config.expressionStyle || 'candid-unposed'}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, {
+                    expressionStyle: e.target.value as typeof config.expressionStyle,
+                  })
+                }
+              >
+                <option value="candid-unposed">Unbeobachtet / Candid (nicht posiert)</option>
+                <option value="relaxed-micro">Entspannt mit feiner Mikromimik</option>
+                <option value="focused-raw">Fokussiert & authentisch</option>
+                <option value="subtle-smile">Dezentes echtes Lächeln mit Lachfalten</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="cfg-lens-profile" className="field__label">
+                Kamera & Objektiv
+              </label>
+              <select
+                id="cfg-lens-profile"
+                className="field__select"
+                value={config.lensProfile || '35mm-f2'}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, {
+                    lensProfile: e.target.value as typeof config.lensProfile,
+                  })
+                }
+              >
+                <option value="35mm-f2">35mm f/2 (Reportage / Street)</option>
+                <option value="50mm-f18">50mm f/1.8 (Natürlich)</option>
+                <option value="85mm-f18">85mm f/1.8 (Porträt-Bokeh)</option>
+                <option value="28mm-raw">28mm (Roher Snapshot)</option>
+              </select>
+            </div>
+          </>
+        )}
+
         {/* WEB RESEARCH */}
         {node.data.kind === 'webResearch' && (
           <>

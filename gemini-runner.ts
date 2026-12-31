@@ -494,6 +494,68 @@ export function startGeminiWorkflowRun(opts: {
               imageUrl: batch[0],
               summary: `${batch.length} Bilder bereit`,
             };
+          } else if (node.kind === 'realismControl') {
+            const grain = Number(cfg.grainLevel ?? 65);
+            const blur = Number(cfg.motionBlur ?? 18);
+            const skin = Number(cfg.skinDetail ?? 88);
+            const lightingMap: Record<string, string> = {
+              'diffused-natural': 'diffused overcast natural daylight with soft organic wrap and no artificial studio fill',
+              'window-side': 'soft directional 45-degree natural window side-lighting with authentic shadow falloff',
+              'hard-sun': 'crisp directional natural sunlight with bold sculptural shadows and high editorial contrast',
+              'ambient-mixed': 'authentic unpolished real-world ambient lighting without studio fill light',
+            };
+            const exprMap: Record<string, string> = {
+              'candid-unposed': 'candid, unposed, caught-in-the-moment natural expression (no staged stock smile)',
+              'relaxed-micro': 'relaxed authentic face with subtle natural micro-expressions and asymmetry',
+              'focused-raw': 'calm, focused, raw editorial expression with natural eye tension',
+              'subtle-smile': 'subtle genuine smile with authentic crow’s feet and natural laugh lines',
+            };
+            const lensMap: Record<string, string> = {
+              '35mm-f2': 'shot on 35mm f/2 analog prime lens with organic depth of field',
+              '50mm-f18': 'shot on 50mm f/1.8 natural perspective lens with shallow depth of field',
+              '85mm-f18': 'shot on 85mm f/1.8 portrait lens with razor focus on the near eye and creamy bokeh',
+              '28mm-raw': 'shot on 28mm wide-angle handheld analog snapshot camera',
+            };
+
+            const grainDesc =
+              grain >= 75
+                ? `heavy organic 35mm pushed film grain (${grain}%) with subtle analog print dust patina`
+                : grain >= 35
+                  ? `authentic medium 35mm Kodak Portra 400 film grain (${grain}%) clustered naturally in midtones`
+                  : grain > 0
+                    ? `subtle fine photographic film grain (${grain}%)`
+                    : 'clean crisp sensor rendering with minimal grain';
+
+            const blurDesc =
+              blur >= 60
+                ? `pronounced kinetic handheld motion blur (${blur}%) conveying real movement`
+                : blur >= 20
+                  ? `subtle natural handheld camera micro-motion blur (${blur}%) so it never looks frozen or synthetic`
+                  : 'sharp shutter speed with zero motion blur';
+
+            const skinDesc =
+              skin >= 70
+                ? `extreme unretouched raw realism (${skin}%): visible skin pores, fine expression wrinkles, natural laugh lines, micro-blemishes, stray flyaway hairs, tactile fabric folds and creases, strictly zero airbrushing or AI plastic smoothing`
+                : skin >= 35
+                  ? `natural authentic skin microtexture (${skin}%) with realistic pores, fine wrinkles, and tactile garment folds, no plastic skin`
+                  : 'clean natural editorial skin texture without artificial gloss';
+
+            const directive = [
+              'PHOTOGRAPHIC REALISM & NATURALNESS DIRECTIVES (MANDATORY):',
+              `- Camera & Lens: ${lensMap[String(cfg.lensProfile || '35mm-f2')] || lensMap['35mm-f2']}`,
+              `- Lighting: ${lightingMap[String(cfg.lightingStyle || 'diffused-natural')] || lightingMap['diffused-natural']}`,
+              `- Expression: ${exprMap[String(cfg.expressionStyle || 'candid-unposed')] || exprMap['candid-unposed']}`,
+              `- Skin, Wrinkles & Fabric Details: ${skinDesc}`,
+              `- Film Grain: ${grainDesc}`,
+              `- Motion Blur: ${blurDesc}`,
+            ].join('\n');
+
+            state.nodes[nodeId] = {
+              status: 'SUCCESS',
+              updatedAt: new Date().toISOString(),
+              textOutput: directive,
+              summary: `Korn ${grain}% · Blur ${blur}% · Details ${skin}%`,
+            };
           } else if (node.kind === 'webResearch') {
             const query = String(cfg.query || '').trim() || getUpstreamTexts(nodeId).join(' ');
             const focus = String(cfg.focus || 'facts');

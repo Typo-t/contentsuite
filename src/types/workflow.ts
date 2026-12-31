@@ -4,6 +4,7 @@ export type NodeKind =
   | 'textInput'
   | 'imageInput'
   | 'imageBatch'
+  | 'realismControl'
   | 'webResearch'
   | 'llmText'
   | 'imageGenerate'
@@ -70,6 +71,14 @@ export interface NodeConfig {
   // Group / Annotation Frame
   annotation?: string;
   groupTint?: 'neutral' | 'amber' | 'blue' | 'green';
+
+  // Realism / Natürlichkeit Control
+  grainLevel?: number;
+  motionBlur?: number;
+  skinDetail?: number;
+  lightingStyle?: 'diffused-natural' | 'window-side' | 'hard-sun' | 'ambient-mixed';
+  expressionStyle?: 'candid-unposed' | 'relaxed-micro' | 'focused-raw' | 'subtle-smile';
+  lensProfile?: '35mm-f2' | '50mm-f18' | '85mm-f18' | '28mm-raw';
 
   // Web Research
   query?: string;

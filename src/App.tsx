@@ -29,6 +29,7 @@ const nodeTypes: NodeTypes = {
   textInput: CustomNode,
   imageInput: CustomNode,
   imageBatch: CustomNode,
+  realismControl: CustomNode,
   webResearch: CustomNode,
   llmText: CustomNode,
   imageGenerate: CustomNode,
