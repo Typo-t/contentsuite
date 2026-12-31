@@ -7,6 +7,36 @@ interface SettingsModalProps {
   onClose: () => void;
 }
 
+const IMAGE_MODEL_PRESETS = [
+  {
+    id: 'gemini-2.5-flash-image',
+    label: 'Gemini 2.5 Flash Image (Schnell & günstig · ~4 Cent)',
+  },
+  {
+    id: 'gemini-3-pro-image-preview',
+    label: 'Gemini 3 Pro Image (Höchste Gesichts- & Detailtreue)',
+  },
+  {
+    id: 'gemini-3.1-flash-image-preview',
+    label: 'Gemini 3.1 Flash Image (Preview)',
+  },
+];
+
+const TEXT_MODEL_PRESETS = [
+  {
+    id: 'gemini-2.5-flash',
+    label: 'Gemini 2.5 Flash (Standard · schnell & günstig)',
+  },
+  {
+    id: 'gemini-2.5-pro',
+    label: 'Gemini 2.5 Pro (Stärkste Vision-Analyse & Reviews)',
+  },
+  {
+    id: 'gemini-3-flash-preview',
+    label: 'Gemini 3 Flash (Preview)',
+  },
+];
+
 export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const executionMode = useWorkflowStore((s) => s.executionMode);
   const geminiApiKey = useWorkflowStore((s) => s.geminiApiKey);
@@ -19,12 +49,20 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [keyDraft, setKeyDraft] = useState(geminiApiKey);
   const [textModelDraft, setTextModelDraft] = useState(geminiTextModel);
   const [imageModelDraft, setImageModelDraft] = useState(geminiImageModel);
+  const [customImageMode, setCustomImageMode] = useState(false);
+  const [customTextMode, setCustomTextMode] = useState(false);
+  const [liveModels, setLiveModels] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [modelsNote, setModelsNote] = useState('');
 
   useEffect(() => {
     if (!open) return;
     setKeyDraft(geminiApiKey);
     setTextModelDraft(geminiTextModel);
     setImageModelDraft(geminiImageModel);
+    setCustomImageMode(!IMAGE_MODEL_PRESETS.some((m) => m.id === geminiImageModel));
+    setCustomTextMode(!TEXT_MODEL_PRESETS.some((m) => m.id === geminiTextModel));
+    setModelsNote('');
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -32,6 +70,37 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [geminiApiKey, geminiImageModel, geminiTextModel, open, onClose]);
+
+  const handleFetchModels = async () => {
+    const key = keyDraft.trim();
+    if (!key) {
+      setModelsNote('Bitte zuerst einen Gemini API Key eingeben.');
+      return;
+    }
+    setLoadingModels(true);
+    setModelsNote('');
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as {
+        models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
+      };
+      const names = (json.models || [])
+        .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
+        .map((m) => (m.name || '').replace(/^models\//, ''))
+        .filter((n) => n.startsWith('gemini-'));
+      setLiveModels(names);
+      setModelsNote(`${names.length} verfügbare Modelle für deinen Key geladen.`);
+    } catch (err) {
+      setModelsNote(
+        `Modelle konnten nicht geladen werden (${err instanceof Error ? err.message : 'Fehler'}).`
+      );
+    } finally {
+      setLoadingModels(false);
+    }
+  };
 
   const handleSave = () => {
     const cleanedKey = keyDraft.trim();
@@ -45,6 +114,9 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
     }
     onClose();
   };
+
+  const liveImageModels = liveModels.filter((m) => m.includes('image'));
+  const liveTextModels = liveModels.filter((m) => !m.includes('image'));
 
   return (
     <div
@@ -96,9 +168,19 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
         </div>
 
         <div className="field">
-          <label htmlFor="cfg-gemini-key" className="field__label">
-            Gemini API Key (nur im Browser gespeichert)
-          </label>
+          <div className="slider-head">
+            <label htmlFor="cfg-gemini-key" className="field__label">
+              Gemini API Key (nur im Browser)
+            </label>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => void handleFetchModels()}
+              disabled={loadingModels || !keyDraft.trim()}
+            >
+              {loadingModels ? 'Lädt…' : 'Key-Modelle laden'}
+            </button>
+          </div>
           <input
             id="cfg-gemini-key"
             type="password"
@@ -109,36 +191,94 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             autoComplete="off"
           />
           <span className="field__hint">
-            Liegt ausschließlich im lokalen Browser-Speicher (localStorage), nie als Datei im Projekt.
+            {modelsNote ||
+              'Liegt ausschließlich im lokalen Browser-Speicher (localStorage), nie als Datei im Projekt.'}
           </span>
         </div>
 
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="cfg-gemini-img-model" className="field__label">
-              Bild-Modell
-            </label>
+        <div className="field">
+          <label htmlFor="cfg-gemini-img-select" className="field__label">
+            Bild-Modell
+          </label>
+          <select
+            id="cfg-gemini-img-select"
+            className="field__select"
+            value={customImageMode ? '__custom__' : imageModelDraft}
+            onChange={(e) => {
+              if (e.target.value === '__custom__') {
+                setCustomImageMode(true);
+              } else {
+                setCustomImageMode(false);
+                setImageModelDraft(e.target.value);
+              }
+            }}
+          >
+            {IMAGE_MODEL_PRESETS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+            {liveImageModels
+              .filter((id) => !IMAGE_MODEL_PRESETS.some((p) => p.id === id))
+              .map((id) => (
+                <option key={id} value={id}>
+                  {id} (aus deinem Key)
+                </option>
+              ))}
+            <option value="__custom__">Eigenes Modell (ID eingeben)…</option>
+          </select>
+          {customImageMode && (
             <input
-              id="cfg-gemini-img-model"
               type="text"
               className="field__input"
               value={imageModelDraft}
               onChange={(e) => setImageModelDraft(e.target.value)}
+              placeholder="z. B. gemini-3-pro-image-preview"
             />
-          </div>
+          )}
+        </div>
 
-          <div className="field">
-            <label htmlFor="cfg-gemini-txt-model" className="field__label">
-              Text- / Review-Modell
-            </label>
+        <div className="field">
+          <label htmlFor="cfg-gemini-txt-select" className="field__label">
+            Text- / Vision-Review-Modell
+          </label>
+          <select
+            id="cfg-gemini-txt-select"
+            className="field__select"
+            value={customTextMode ? '__custom__' : textModelDraft}
+            onChange={(e) => {
+              if (e.target.value === '__custom__') {
+                setCustomTextMode(true);
+              } else {
+                setCustomTextMode(false);
+                setTextModelDraft(e.target.value);
+              }
+            }}
+          >
+            {TEXT_MODEL_PRESETS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+            {liveTextModels
+              .filter((id) => !TEXT_MODEL_PRESETS.some((p) => p.id === id))
+              .slice(0, 12)
+              .map((id) => (
+                <option key={id} value={id}>
+                  {id} (aus deinem Key)
+                </option>
+              ))}
+            <option value="__custom__">Eigenes Modell (ID eingeben)…</option>
+          </select>
+          {customTextMode && (
             <input
-              id="cfg-gemini-txt-model"
               type="text"
               className="field__input"
               value={textModelDraft}
               onChange={(e) => setTextModelDraft(e.target.value)}
+              placeholder="z. B. gemini-2.5-pro"
             />
-          </div>
+          )}
         </div>
 
         <div className="library-detail__footer">
