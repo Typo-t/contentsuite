@@ -743,6 +743,63 @@ export function InspectorPanel() {
           </>
         )}
 
+        {/* FACE LOCK (BIOMETRIE & ASYMMETRIE) */}
+        {node.data.kind === 'faceLock' && (
+          <>
+            <div className="field">
+              <label htmlFor="cfg-lock-strength" className="field__label">
+                Gesichts-Treue
+              </label>
+              <select
+                id="cfg-lock-strength"
+                className="field__select"
+                value={config.lockStrength || 'strict-asymmetry'}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, {
+                    lockStrength: e.target.value as 'strict-asymmetry' | 'balanced',
+                  })
+                }
+              >
+                <option value="strict-asymmetry">
+                  Strikt (exakte Abstände & Links/Rechts-Asymmetrien)
+                </option>
+                <option value="balanced">Ausgewogen (natürliche Ähnlichkeit)</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label className="toggle-row" htmlFor="cfg-anti-beautify">
+                <input
+                  id="cfg-anti-beautify"
+                  type="checkbox"
+                  checked={config.antiBeautify !== false}
+                  onChange={(e) =>
+                    updateNodeConfig(node.id, { antiBeautify: e.target.checked })
+                  }
+                />
+                <span>Anti-Beautification (kein Glätten/Symmetrisieren)</span>
+              </label>
+              <span className="field__hint">
+                Verhindert, dass die KI das Gesicht zu einem generischen, symmetrischen Model-Gesicht verändert.
+              </span>
+            </div>
+
+            <div className="field">
+              <label className="toggle-row" htmlFor="cfg-preserve-hair">
+                <input
+                  id="cfg-preserve-hair"
+                  type="checkbox"
+                  checked={config.preserveHairAndBeard !== false}
+                  onChange={(e) =>
+                    updateNodeConfig(node.id, { preserveHairAndBeard: e.target.checked })
+                  }
+                />
+                <span>Haaransatz, Frisur & Bart exakt beibehalten</span>
+              </label>
+            </div>
+          </>
+        )}
+
         {/* REALISM / NATÜRLICHKEIT CONTROL */}
         {node.data.kind === 'realismControl' && (
           <>

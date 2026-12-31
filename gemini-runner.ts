@@ -36,6 +36,7 @@ interface NodeRunEntry {
   imageUrl?: string;
   imagePath?: string;
   imageUrls?: string[];
+  perImageSpecs?: string[];
   videoUrl?: string;
   progressLabel?: string;
   injectedPrompt?: string;
@@ -427,23 +428,33 @@ export function startGeminiWorkflowRun(opts: {
     return Array.from(new Set(out));
   };
 
-  const getUpstreamBatchSources = (nodeId: string): { batchImages: string[]; staticRefs: string[] } => {
+  const getUpstreamBatchSources = (
+    nodeId: string
+  ): { batchImages: string[]; batchSpecs: string[]; staticRefs: string[] } => {
     const edges = incomingEdges.get(nodeId) || [];
     const batchImages: string[] = [];
+    const batchSpecs: string[] = [];
     const staticRefs: string[] = [];
     for (const e of edges) {
       const srcNode = nodeMap.get(e.source);
       const srcRes = state.nodes[e.source];
       if (!srcNode || !srcRes) continue;
-      if (srcNode.kind === 'imageBatch' && srcRes.imageUrls) {
-        batchImages.push(...srcRes.imageUrls);
+      if (
+        (srcNode.kind === 'imageBatch' || srcNode.kind === 'faceLock') &&
+        srcRes.imageUrls &&
+        srcRes.imageUrls.length > 0
+      ) {
+        srcRes.imageUrls.forEach((u, idx) => {
+          batchImages.push(u);
+          batchSpecs.push(srcRes.perImageSpecs?.[idx] || '');
+        });
       } else if (srcRes.imageUrls && srcRes.imageUrls.length > 0) {
         staticRefs.push(...srcRes.imageUrls);
       } else if (srcRes.imageUrl) {
         staticRefs.push(srcRes.imageUrl);
       }
     }
-    return { batchImages, staticRefs };
+    return { batchImages, batchSpecs, staticRefs };
   };
 
   void (async () => {
@@ -493,6 +504,62 @@ export function startGeminiWorkflowRun(opts: {
               imageUrls: batch,
               imageUrl: batch[0],
               summary: `${batch.length} Bilder bereit`,
+            };
+          } else if (node.kind === 'faceLock') {
+            const inputImgs = getUpstreamImages(nodeId);
+            if (inputImgs.length === 0) {
+              throw new Error('Gesichts-Lock braucht mindestens ein verbundenes Bild oder Bilder-Batch.');
+            }
+            const strict = cfg.lockStrength !== 'balanced';
+            const antiBeautify = cfg.antiBeautify !== false;
+            const preserveHair = cfg.preserveHairAndBeard !== false;
+
+            const specs: string[] = [];
+            for (let i = 0; i < inputImgs.length; i++) {
+              state.nodes[nodeId].progressLabel = `Gesicht ${i + 1}/${inputImgs.length}`;
+              flush();
+              const imgPart = readLocalImagePart(opts.rootDir, inputImgs[i]);
+              if (!imgPart) {
+                specs.push('');
+                continue;
+              }
+              const res = await callGeminiGenerateContent({
+                apiKey: opts.apiKey,
+                model: opts.textModel,
+                parts: [
+                  {
+                    text: [
+                      'Perform a concise, clinical forensic facial geometry description of the person in this photo so an image generator preserves their EXACT identity.',
+                      'Measure & describe ONLY objective physical structure (4-6 crisp bullet points in English):',
+                      '- Exact eye spacing (narrow/average/wide interpupillary distance), eye shape, brow thickness/arch, and any subtle left-vs-right eyelid or brow asymmetry.',
+                      '- Exact nose bridge width, nose length, tip shape, nostril shape, and philtrum distance (nose-to-upper-lip ratio).',
+                      '- Exact mouth width, lip fullness ratio (upper vs lower), chin projection, jawline width/angle, and natural facial asymmetry.',
+                      '- Exact skin undertone, age estimate, and visible natural marks/freckles/texture.',
+                      preserveHair
+                        ? '- Exact hairline, hair texture/color, and exact facial hair state (if clean-shaven state CLEAN-SHAVEN; if bearded describe exact color/density/pattern).'
+                        : '',
+                      antiBeautify
+                        ? 'End with one mandatory rule: DO NOT beautify, idealize, slim, or symmetrize this face; preserve every natural proportion and asymmetry verbatim.'
+                        : '',
+                      strict ? 'Be uncompromisingly specific about proportions and natural asymmetries.' : '',
+                    ]
+                      .filter(Boolean)
+                      .join('\n'),
+                  },
+                  imgPart,
+                ],
+              });
+              specs.push(res.text.trim());
+            }
+
+            state.nodes[nodeId] = {
+              status: 'SUCCESS',
+              updatedAt: new Date().toISOString(),
+              imageUrl: inputImgs[0],
+              imageUrls: inputImgs,
+              perImageSpecs: specs,
+              textOutput: specs.map((s, idx) => `--- Bild ${idx + 1} ---\n${s}`).join('\n\n'),
+              summary: `${inputImgs.length} ${inputImgs.length === 1 ? 'Gesicht' : 'Gesichter'} biometrisch gelockt`,
             };
           } else if (node.kind === 'realismControl') {
             const grain = Number(cfg.grainLevel ?? 65);
@@ -605,7 +672,7 @@ export function startGeminiWorkflowRun(opts: {
             };
           } else if (node.kind === 'imageGenerate') {
             const upstreamTexts = getUpstreamTexts(nodeId);
-            const { batchImages, staticRefs } = getUpstreamBatchSources(nodeId);
+            const { batchImages, batchSpecs, staticRefs } = getUpstreamBatchSources(nodeId);
             const basePrompt = [
               String(cfg.prompt || '').trim(),
               ...upstreamTexts,
@@ -627,16 +694,22 @@ export function startGeminiWorkflowRun(opts: {
 
               const parts: GeminiPart[] = [];
               const currentBatchImg = iterations[i];
+              const currentFaceSpec = batchSpecs[i] || '';
               if (currentBatchImg) {
                 const p = readLocalImagePart(opts.rootDir, currentBatchImg);
                 if (p) {
                   parts.push({
                     text: [
                       'EDIT / RE-PHOTOGRAPH THIS EXACT PERSON FROM THE ATTACHED PHOTO.',
-                      'MANDATORY IDENTITY PRESERVATION: Keep this exact person’s face, jawline, chin, nose, lips, skin tone, facial hair (if clean-shaven keep clean-shaven; if bearded keep their exact beard), hair peeking under any headwear, age, and gender 100% faithful to the attached photo.',
-                      'DO NOT replace the person with someone else. Transform ONLY the outfit, camera angle, pose, lighting, background, and film texture to match the art direction below:',
+                      'MANDATORY IDENTITY & PROPORTION LOCK: Keep this exact person’s facial geometry, exact eye spacing, nose-to-lip distance, natural left/right facial asymmetries, jawline, skin tone, facial hair (if clean-shaven keep clean-shaven; if bearded keep exact beard), hair, age, and gender 100% faithful. DO NOT beautify, idealize, or symmetrize the face.',
+                      currentFaceSpec
+                        ? `FORENSIC FACIAL GEOMETRY LOCK FOR THIS EXACT PHOTO:\n${currentFaceSpec}`
+                        : '',
+                      'Transform ONLY the outfit, camera angle, pose, lighting, background, and film texture to match the art direction below:',
                       basePrompt,
-                    ].join('\n\n'),
+                    ]
+                      .filter(Boolean)
+                      .join('\n\n'),
                   });
                   parts.push(p);
                 }

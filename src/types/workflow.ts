@@ -4,6 +4,7 @@ export type NodeKind =
   | 'textInput'
   | 'imageInput'
   | 'imageBatch'
+  | 'faceLock'
   | 'realismControl'
   | 'webResearch'
   | 'llmText'
@@ -71,6 +72,11 @@ export interface NodeConfig {
   // Group / Annotation Frame
   annotation?: string;
   groupTint?: 'neutral' | 'amber' | 'blue' | 'green';
+
+  // Face Lock (Biometrie & Asymmetrie)
+  lockStrength?: 'strict-asymmetry' | 'balanced';
+  antiBeautify?: boolean;
+  preserveHairAndBeard?: boolean;
 
   // Realism / Natürlichkeit Control
   grainLevel?: number;

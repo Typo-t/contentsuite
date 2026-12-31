@@ -172,6 +172,20 @@ export function SlidersIcon({ size = 18, className }: IconProps) {
   );
 }
 
+export function FaceScanIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+      <circle cx="9" cy="10" r="1" />
+      <circle cx="15" cy="10" r="1" />
+      <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+    </svg>
+  );
+}
+
 export function NodeKindIcon({ kind, size = 18 }: { kind: NodeKind; size?: number }) {
   switch (kind) {
     case 'textInput':
@@ -180,6 +194,8 @@ export function NodeKindIcon({ kind, size = 18 }: { kind: NodeKind; size?: numbe
       return <ImageUploadIcon size={size} />;
     case 'imageBatch':
       return <LayersBatchIcon size={size} />;
+    case 'faceLock':
+      return <FaceScanIcon size={size} />;
     case 'realismControl':
       return <SlidersIcon size={size} />;
     case 'webResearch':

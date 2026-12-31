@@ -9,6 +9,7 @@ const SHORT_NODE_LABEL: Record<NodeKind, string> = {
   textInput: 'Text / Brief',
   imageInput: 'Bild-Upload',
   imageBatch: 'Bilder-Batch',
+  faceLock: 'Gesichts-Lock',
   realismControl: 'Natürlichkeit',
   webResearch: 'Web-Recherche',
   llmText: 'KI-Text',

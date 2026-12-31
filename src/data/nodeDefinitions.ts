@@ -54,6 +54,23 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
       batchMode: 'sequential',
     },
   },
+  faceLock: {
+    kind: 'faceLock',
+    title: 'Gesichts-Lock',
+    shortDesc: 'Liest exakte Abstände & Asymmetrien pro Foto aus (Anti-Beautification)',
+    category: 'ai',
+    categoryLabel: 'KI-Aktion',
+    inputs: [{ id: 'in-image', label: 'Bilder', type: 'image', required: false }],
+    outputs: [
+      { id: 'out-image', label: 'Bilder', type: 'image' },
+      { id: 'out-text', label: 'Gesichts-Spec', type: 'text' },
+    ],
+    defaultConfig: {
+      lockStrength: 'strict-asymmetry',
+      antiBeautify: true,
+      preserveHairAndBeard: true,
+    },
+  },
   realismControl: {
     kind: 'realismControl',
     title: 'Natürlichkeit',
@@ -259,6 +276,7 @@ export const NODE_ORDER: NodeKind[] = [
   'textInput',
   'imageInput',
   'imageBatch',
+  'faceLock',
   'realismControl',
   'webResearch',
   'llmText',
