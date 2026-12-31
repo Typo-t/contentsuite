@@ -566,11 +566,24 @@ export function startGeminiWorkflowRun(opts: {
               const currentBatchImg = iterations[i];
               if (currentBatchImg) {
                 const p = readLocalImagePart(opts.rootDir, currentBatchImg);
-                if (p) parts.push(p);
+                if (p) {
+                  parts.push({
+                    text: 'IMAGE 1 — SUBJECT IDENTITY (preserve this exact person: face, bone structure, eyes, nose, lips, skin tone, hair/beard, and age/gender — regardless of what person is in Image 2):',
+                  });
+                  parts.push(p);
+                }
               }
-              for (const refUrl of staticRefs.slice(0, 3)) {
-                const p = readLocalImagePart(opts.rootDir, refUrl);
-                if (p) parts.push(p);
+              for (let rIdx = 0; rIdx < Math.min(3, staticRefs.length); rIdx++) {
+                const p = readLocalImagePart(opts.rootDir, staticRefs[rIdx]);
+                if (p) {
+                  parts.push({
+                    text:
+                      currentBatchImg && rIdx === 0
+                        ? 'IMAGE 2 — TARGET STYLE & SCENE REFERENCE (replicate this exact composition, camera angle, lighting, shadows, outfit, background, color grading, and 35mm film grain — replacing the person with the subject from IMAGE 1):'
+                        : `REFERENCE IMAGE ${rIdx + 2}:`,
+                  });
+                  parts.push(p);
+                }
               }
 
               const res = await callGeminiGenerateContent({
