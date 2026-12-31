@@ -565,6 +565,11 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
             if (!injectedText?.trim()) return count;
             const target = get().nodes.find((n) => n.id === targetNodeId);
             if (!target) return count;
+            // Never auto-overwrite a Vision Analyzer llmText node (it must stay dynamic for new reference images!)
+            const isVisionAnalyzer =
+              target.data.kind === 'llmText' &&
+              get().edges.some((e) => e.target === targetNodeId && e.targetHandle === 'in-image');
+            if (isVisionAnalyzer) return count;
             const fieldKey =
               target.data.kind === 'textInput'
                 ? 'text'
