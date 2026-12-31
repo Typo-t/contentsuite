@@ -69,9 +69,10 @@ function getMimeFromExt(filePath: string): string {
 }
 
 function readLocalImagePart(rootDir: string, urlOrRelPath: string): InlinePart | null {
+  const normalizedRoot = path.resolve(rootDir);
   const cleaned = urlOrRelPath.replace(/^\/+/, '');
-  const resolved = path.resolve(rootDir, cleaned);
-  if (!resolved.startsWith(rootDir) || !fs.existsSync(resolved)) return null;
+  const resolved = path.resolve(normalizedRoot, cleaned);
+  if (!resolved.startsWith(normalizedRoot) || !fs.existsSync(resolved)) return null;
   const buf = fs.readFileSync(resolved);
   return {
     inline_data: {
