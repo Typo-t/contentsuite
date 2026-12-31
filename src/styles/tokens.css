@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Content Suite Studio — Design Tokens (GUIDES/KERN/design-tokens-mini.md)
+   ========================================================================== */
+
+:root {
+  /* Brand Primary HSL Scale (Signal Amber / Copper, 300 = Base) */
+  --hue: 28;
+  --sat: 82%;
+  --color-primary-100: hsl(var(--hue), var(--sat), 95%);
+  --color-primary-200: hsl(var(--hue), var(--sat), 82%);
+  --color-primary-300: hsl(var(--hue), var(--sat), 58%);
+  --color-primary-400: hsl(var(--hue), var(--sat), 46%);
+  --color-primary-500: hsl(var(--hue), var(--sat), 30%);
+  --color-primary-600: hsl(var(--hue), var(--sat), 20%);
+  --color-primary-700: hsl(var(--hue), var(--sat), 12%);
+
+  /* Neutral Scale (Pure Grayscale) */
+  --color-neutral-100: hsl(0, 0%, 97%);
+  --color-neutral-200: hsl(0, 0%, 89%);
+  --color-neutral-300: hsl(0, 0%, 70%);
+  --color-neutral-400: hsl(0, 0%, 52%);
+  --color-neutral-500: hsl(0, 0%, 26%);
+  --color-neutral-600: hsl(0, 0%, 13%);
+  --color-neutral-700: hsl(0, 0%, 7%);
+
+  /* Status & Port Semantic Hues (distinct hues + labels/icons for colorblindness) */
+  --color-success-fg: hsl(146, 52%, 58%);
+  --color-success-bg: hsla(146, 52%, 42%, 0.16);
+  --color-error-fg: hsl(4, 78%, 66%);
+  --color-error-bg: hsla(4, 78%, 50%, 0.16);
+  --color-info-fg: hsl(204, 78%, 66%);
+  --color-info-bg: hsla(204, 78%, 50%, 0.16);
+  --color-queued-fg: hsl(42, 85%, 64%);
+  --color-queued-bg: hsla(42, 85%, 50%, 0.16);
+
+  /* Typed Port Colors */
+  --port-text: hsl(204, 78%, 62%);
+  --port-image: hsl(28, 86%, 60%);
+  --port-research: hsl(156, 56%, 54%);
+  --port-any: hsl(0, 0%, 72%);
+
+  /* 8pt Spacing Grid */
+  --space-100: 4px;
+  --space-200: 8px;
+  --space-300: 16px;
+  --space-400: 24px;
+  --space-500: 32px;
+  --space-600: 48px;
+  --space-700: 64px;
+  --space-800: 96px;
+
+  /* Fluid Section & Frame Tokens */
+  --space-section-sm: clamp(2.5rem, 6vw, 4rem);
+  --space-section: clamp(4rem, 9vw, 7.5rem);
+  --gutter-inline: clamp(1rem, 3vw, 1.5rem);
+  --measure: 65ch;
+  --overlay-gutter: var(--space-300);
+  --menu-max-inline: 22rem;
+  --sheet-max-block: 85svh;
+
+  /* Radii (Concentricity: R_inner = max(0px, R_outer - Padding - Border)) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Typography (Self-Hosted Inter Variable WOFF2 — calm, zero-noise UI) */
+  --font-display: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-base: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Motion Tokens (transitions.dev Free Tier) */
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+  --resize-dur: 300ms;
+  --dropdown-open-dur: 200ms;
+  --dropdown-close-dur: 150ms;
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --shake-dur: 400ms;
+
+  /* Touch & Interactive Minimums (Fitts / WCAG) */
+  --touch-min: 48px;
+  --topbar-height: 64px;
+  --sidebar-width: 224px;
+  --inspector-width: 344px;
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-panel: 20;
+  --z-topbar: 30;
+  --z-dropdown: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+/* Studio Dark Theme (Default) */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-canvas: var(--color-neutral-700);
+  --surface-panel: hsl(0, 0%, 10%);
+  --surface-card: var(--color-neutral-600);
+  --surface-elevated: hsl(0, 0%, 17%);
+  --surface-input: hsl(0, 0%, 9%);
+
+  --ink-primary: var(--color-neutral-100);
+  --ink-secondary: hsl(0, 0%, 78%);
+  --ink-muted: hsl(0, 0%, 60%);
+
+  --border-subtle: hsla(0, 0%, 100%, 0.09);
+  --border-strong: hsla(0, 0%, 100%, 0.18);
+
+  --accent: var(--color-primary-300);
+  --accent-hover: var(--color-primary-200);
+  --accent-subtle: hsla(var(--hue), var(--sat), 58%, 0.14);
+  --accent-ink: hsl(0, 0%, 7%);
+
+  --canvas-dot: hsla(0, 0%, 100%, 0.11);
+  --elevation-1: 0 2px 8px hsla(0, 0%, 0%, 0.32);
+  --elevation-2: 0 12px 32px hsla(0, 0%, 0%, 0.48);
+  --focus-ring: 0 0 0 2px var(--surface-canvas), 0 0 0 4px var(--accent);
+}
+
+/* Architectural Light Theme */
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-canvas: hsl(36, 16%, 95%);
+  --surface-panel: hsl(0, 0%, 100%);
+  --surface-card: hsl(0, 0%, 100%);
+  --surface-elevated: hsl(36, 12%, 97%);
+  --surface-input: hsl(36, 12%, 95%);
+
+  --ink-primary: var(--color-neutral-700);
+  --ink-secondary: var(--color-neutral-500);
+  --ink-muted: hsl(0, 0%, 40%);
+
+  --border-subtle: hsla(0, 0%, 0%, 0.09);
+  --border-strong: hsla(0, 0%, 0%, 0.18);
+
+  --accent: var(--color-primary-400);
+  --accent-hover: var(--color-primary-500);
+  --accent-subtle: hsla(var(--hue), var(--sat), 46%, 0.12);
+  --accent-ink: hsl(0, 0%, 100%);
+
+  --color-success-fg: hsl(146, 56%, 28%);
+  --color-error-fg: hsl(4, 72%, 42%);
+  --color-info-fg: hsl(204, 78%, 34%);
+  --color-queued-fg: hsl(34, 80%, 34%);
+
+  --canvas-dot: hsla(0, 0%, 0%, 0.14);
+  --elevation-1: 0 2px 8px hsla(24, 20%, 10%, 0.07);
+  --elevation-2: 0 14px 36px hsla(24, 20%, 10%, 0.14);
+  --focus-ring: 0 0 0 2px var(--surface-panel), 0 0 0 4px var(--accent);
+}

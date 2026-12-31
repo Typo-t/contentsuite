@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Motion Primitives (t-* Namespace — GUIDES/03_EXECUTION/motion_interaction.md)
+   ========================================================================== */
+
+.t-modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--modal-close-dur) var(--ease-smooth-out);
+}
+.t-modal-backdrop[data-state='open'] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--modal-open-dur) var(--ease-smooth-out);
+}
+
+.t-modal {
+  opacity: 0;
+  transform: scale(var(--modal-scale));
+  pointer-events: none;
+  transition:
+    opacity var(--modal-close-dur) var(--ease-smooth-out),
+    transform var(--modal-close-dur) var(--ease-smooth-out);
+}
+.t-modal[data-state='open'] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition:
+    opacity var(--modal-open-dur) var(--ease-smooth-out),
+    transform var(--modal-open-dur) var(--ease-smooth-out);
+}
+
+.t-panel {
+  opacity: 0;
+  transform: translateX(var(--space-400));
+  pointer-events: none;
+  transition:
+    transform var(--dur-fast) var(--ease-smooth-out),
+    opacity var(--dur-fast) var(--ease-smooth-out);
+}
+.t-panel[data-state='open'] {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  transition:
+    transform var(--dur-base) var(--ease-smooth-out),
+    opacity var(--dur-base) var(--ease-smooth-out);
+}
+
+.t-badge {
+  animation: t-badge-in var(--dur-base) var(--ease-spring) both;
+}
+@keyframes t-badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.t-success-check {
+  animation: t-check-in var(--dur-base) var(--ease-smooth-out) both;
+}
+.t-success-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: t-check-draw var(--dur-base) var(--ease-smooth-out) 60ms forwards;
+}
+@keyframes t-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes t-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.t-shake[data-state='error'] {
+  animation: t-shake var(--shake-dur) var(--ease-smooth-out);
+}
+@keyframes t-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Skeleton Shimmer (components.md §4) */
+.skeleton {
+  background: var(--surface-elevated);
+  border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-elevated) 25%,
+      var(--border-strong) 50%,
+      var(--surface-elevated) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+  }
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Mandatory Reduced-Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+  [class*='t-'],
+  [class*='t-'] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    filter: none !important;
+  }
+}

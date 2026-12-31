@@ -1,0 +1,252 @@
+import { useState, type FormEvent } from 'react';
+import { useWorkflowStore } from '../store/workflowStore';
+import {
+  BrandMarkIcon,
+  FolderIcon,
+  KeyIcon,
+  PlayApproveIcon,
+  PlusIcon,
+  RedoIcon,
+  ResetIcon,
+  SunMoonIcon,
+  UndoIcon,
+} from './Icons';
+
+interface TopBarProps {
+  onApprove: () => void;
+  onOpenSettings: () => void;
+  isSaving: boolean;
+}
+
+export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
+  const activeView = useWorkflowStore((s) => s.activeView);
+  const setActiveView = useWorkflowStore((s) => s.setActiveView);
+  const executionMode = useWorkflowStore((s) => s.executionMode);
+  const geminiApiKey = useWorkflowStore((s) => s.geminiApiKey);
+  const workspaces = useWorkflowStore((s) => s.workspaces);
+  const activeWorkspaceId = useWorkflowStore((s) => s.activeWorkspaceId);
+  const switchWorkspace = useWorkflowStore((s) => s.switchWorkspace);
+  const createWorkspace = useWorkflowStore((s) => s.createWorkspace);
+  const libraryCount = useWorkflowStore((s) => s.libraryItems.length);
+
+  const workflowName = useWorkflowStore((s) => s.workflowName);
+  const setWorkflowName = useWorkflowStore((s) => s.setWorkflowName);
+  const pastLen = useWorkflowStore((s) => s.past.length);
+  const futureLen = useWorkflowStore((s) => s.future.length);
+  const undo = useWorkflowStore((s) => s.undo);
+  const redo = useWorkflowStore((s) => s.redo);
+  const theme = useWorkflowStore((s) => s.theme);
+  const toggleTheme = useWorkflowStore((s) => s.toggleTheme);
+  const sseConnected = useWorkflowStore((s) => s.sseConnected);
+  const runStatus = useWorkflowStore((s) => s.runState.status);
+  const resetRunState = useWorkflowStore((s) => s.resetRunState);
+
+  const [creatingWs, setCreatingWs] = useState(false);
+  const [newWsName, setNewWsName] = useState('');
+
+  const handleCreateWorkspace = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newWsName.trim()) {
+      setCreatingWs(false);
+      return;
+    }
+    await createWorkspace(newWsName);
+    setNewWsName('');
+    setCreatingWs(false);
+  };
+
+  return (
+    <header className="topbar">
+      <div className="topbar__brand">
+        <span className="topbar__logo" aria-hidden="true">
+          <BrandMarkIcon size={18} />
+        </span>
+
+        {creatingWs ? (
+          <form className="ws-create-inline" onSubmit={(e) => void handleCreateWorkspace(e)}>
+            <label htmlFor="new-ws-name" className="sr-only">
+              Neuer Projektname
+            </label>
+            <input
+              id="new-ws-name"
+              type="text"
+              className="ws-create-inline__input"
+              value={newWsName}
+              onChange={(e) => setNewWsName(e.target.value)}
+              placeholder="Projektname…"
+              autoFocus
+              onBlur={() => {
+                if (!newWsName.trim()) setCreatingWs(false);
+              }}
+            />
+            <button type="submit" className="btn btn--primary btn--compact">
+              Anlegen
+            </button>
+          </form>
+        ) : (
+          <div className="ws-switcher">
+            <span className="ws-switcher__icon" aria-hidden="true">
+              <FolderIcon size={15} />
+            </span>
+            <label htmlFor="workspace-select" className="sr-only">
+              Aktives Projekt
+            </label>
+            <select
+              id="workspace-select"
+              className="ws-switcher__select"
+              value={activeWorkspaceId}
+              onChange={(e) => void switchWorkspace(e.target.value)}
+            >
+              {workspaces.length === 0 ? (
+                <option value="default-studio">Hauptprojekt</option>
+              ) : (
+                workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))
+              )}
+            </select>
+            <button
+              type="button"
+              className="ws-switcher__add"
+              onClick={() => setCreatingWs(true)}
+              title="Neues Projekt / Workspace anlegen"
+              aria-label="Neues Projekt anlegen"
+            >
+              <PlusIcon size={14} />
+            </button>
+          </div>
+        )}
+
+        {activeView === 'studio' && (
+          <>
+            <span className="topbar__sep" aria-hidden="true">
+              /
+            </span>
+            <label htmlFor="workflow-name-input" className="sr-only">
+              Workflow-Name
+            </label>
+            <input
+              id="workflow-name-input"
+              type="text"
+              className="topbar__title-input"
+              value={workflowName}
+              onChange={(e) => setWorkflowName(e.target.value)}
+              placeholder="Workflow benennen…"
+              aria-label="Workflow-Name"
+            />
+          </>
+        )}
+
+        {!sseConnected && (
+          <span className="bridge-pill is-offline" title="Lokaler Server nicht verbunden">
+            <span className="bridge-pill__dot" aria-hidden="true" />
+            <span>Offline</span>
+          </span>
+        )}
+      </div>
+
+      <nav className="view-switch" aria-label="Ansicht wechseln">
+        <button
+          type="button"
+          className={`view-switch__btn ${activeView === 'studio' ? 'is-active' : ''}`}
+          aria-pressed={activeView === 'studio'}
+          onClick={() => setActiveView('studio')}
+        >
+          Studio
+        </button>
+        <button
+          type="button"
+          className={`view-switch__btn ${activeView === 'library' ? 'is-active' : ''}`}
+          aria-pressed={activeView === 'library'}
+          onClick={() => setActiveView('library')}
+        >
+          <span>Library</span>
+          {libraryCount > 0 && <span className="view-switch__count">{libraryCount}</span>}
+        </button>
+      </nav>
+
+      <div className="topbar__actions">
+        {activeView === 'studio' && runStatus !== 'IDLE' && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--compact"
+            onClick={() => void resetRunState()}
+            title="Status zurücksetzen"
+          >
+            <ResetIcon size={15} />
+            <span>Zurücksetzen</span>
+          </button>
+        )}
+
+        {activeView === 'studio' && (
+          <div className="topbar__history" role="group" aria-label="Verlauf">
+            <button
+              type="button"
+              className="btn btn--icon"
+              onClick={undo}
+              disabled={pastLen === 0}
+              title="Rückgängig (Strg+Z)"
+              aria-label="Rückgängig"
+            >
+              <UndoIcon size={17} />
+            </button>
+            <button
+              type="button"
+              className="btn btn--icon"
+              onClick={redo}
+              disabled={futureLen === 0}
+              title="Wiederherstellen (Strg+Umschalt+Z)"
+              aria-label="Wiederherstellen"
+            >
+              <RedoIcon size={17} />
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className={`btn btn--icon ${executionMode === 'gemini-api' && geminiApiKey ? 'is-api-active' : ''}`}
+          onClick={onOpenSettings}
+          title={
+            executionMode === 'gemini-api'
+              ? 'Modus: Gemini API direkt (klicken zum Ändern)'
+              : 'Ausführung & Gemini API Key einstellen'
+          }
+          aria-label="API-Einstellungen öffnen"
+        >
+          <KeyIcon size={17} />
+        </button>
+
+        <button
+          type="button"
+          className="btn btn--icon"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'}
+          aria-label="Farbschema wechseln"
+        >
+          <SunMoonIcon theme={theme} size={17} />
+        </button>
+
+        {activeView === 'studio' && (
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={onApprove}
+            disabled={isSaving}
+          >
+            <PlayApproveIcon size={15} />
+            <span>
+              {isSaving
+                ? 'Startet…'
+                : executionMode === 'gemini-api'
+                  ? 'Direkt starten'
+                  : 'Freigeben'}
+            </span>
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}

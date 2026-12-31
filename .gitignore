@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+runs/
+uploads/
+workspaces/
+library/
+workflows/active.json
+*.log
