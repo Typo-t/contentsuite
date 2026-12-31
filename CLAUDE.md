@@ -21,6 +21,8 @@ Lokales, node-basiertes KI-Workflow-Studio (React Flow + Vite + Zustand) mit dir
 
 ## 2. Antigravity Execution Protocol (Wenn der User das OK gibt)
 
+- **Projekt-Deep-Links (`?workspace=<id>`):** Wenn der User einen kopierten Projekt-Link schickt (z. B. `http://localhost:5173/?workspace=modelshoots-myasrubv` oder `https://typo-t.github.io/contentsuite/?workspace=...`), identifiziere das Zielprojekt direkt über `<id>` in `workspaces/index.json` (und zugehörige Assets in `library/index.json`) und arbeite gezielt in diesem Workspace.
+
 Wenn der User im Chat sagt **„OK, führ workflows/active.json aus“** (oder ähnlich):
 
 1. **Einlesen:** Lies `workflows/active.json` vollständig ein.

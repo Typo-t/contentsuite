@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useWorkflowStore } from '../store/workflowStore';
 import type { LibraryItem } from '../types/workflow';
+import { getWorkspaceLink } from '../utils/workspaceLink';
 import {
   CheckIcon,
   CloseIcon,
@@ -249,7 +250,21 @@ export function LibraryView() {
                             setActiveView('studio');
                           }}
                         >
-                          Im Studio öffnen
+                          Öffnen
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-link"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(getWorkspaceLink(ws.id));
+                              showToast('success', `Link für „${ws.name}“ kopiert.`);
+                            } catch {
+                              showToast('error', 'Link konnte nicht kopiert werden.');
+                            }
+                          }}
+                        >
+                          Link kopieren
                         </button>
                         {workspaces.length > 1 && (
                           <button

@@ -21,6 +21,7 @@ import type {
   WorkspaceRecord,
 } from '../types/workflow';
 import { validateConnection, validateWorkflow, type ValidationIssue } from '../utils/dag';
+import { readWorkspaceIdFromUrl, syncWorkspaceUrl } from '../utils/workspaceLink';
 
 interface HistorySnapshot {
   nodes: StudioNode[];
@@ -778,10 +779,28 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
           activeWorkspaceId: string;
           items: WorkspaceRecord[];
         };
+        const items = data.items || [];
+        const urlWsId = readWorkspaceIdFromUrl();
+        const urlTarget = urlWsId ? items.find((w) => w.id === urlWsId) : undefined;
+
+        if (urlTarget && urlTarget.id !== data.activeWorkspaceId) {
+          set({
+            workspaces: items,
+            activeWorkspaceId: urlTarget.id,
+            workflowName: urlTarget.workflowName || urlTarget.name,
+            nodes: urlTarget.nodes.length > 0 ? hydrateNodes(urlTarget.nodes) : [],
+            edges: urlTarget.edges.length > 0 ? hydrateEdges(urlTarget.edges) : [],
+          });
+          syncWorkspaceUrl(urlTarget.id);
+          return;
+        }
+
+        const activeId = data.activeWorkspaceId || items[0]?.id || 'default-studio';
         set({
-          workspaces: data.items || [],
-          activeWorkspaceId: data.activeWorkspaceId || data.items?.[0]?.id || 'default-studio',
+          workspaces: items,
+          activeWorkspaceId: activeId,
         });
+        syncWorkspaceUrl(activeId);
       } catch {
         // Offline fallback
       }
@@ -815,6 +834,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
           past: [],
           future: [],
         });
+        syncWorkspaceUrl(data.activeWorkspaceId);
         get().showToast('info', `Projekt „${target?.name || id}“ geöffnet.`);
       } catch {
         get().showToast('error', 'Projektwechsel fehlgeschlagen.');
@@ -853,6 +873,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
           future: [],
           activeView: 'studio',
         });
+        syncWorkspaceUrl(data.activeWorkspaceId);
         get().showToast('success', `Projekt „${data.workspace.name}“ erstellt.`);
       } catch {
         get().showToast('error', 'Projekt konnte nicht erstellt werden.');

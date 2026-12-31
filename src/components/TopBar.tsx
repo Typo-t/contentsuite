@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useWorkflowStore } from '../store/workflowStore';
+import { getWorkspaceLink } from '../utils/workspaceLink';
 import {
   BrandMarkIcon,
+  CheckIcon,
   FolderIcon,
   KeyIcon,
+  LinkIcon,
   PlayApproveIcon,
   PlusIcon,
   RedoIcon,
@@ -43,6 +46,20 @@ export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
 
   const [creatingWs, setCreatingWs] = useState(false);
   const [newWsName, setNewWsName] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
+  const showToast = useWorkflowStore((s) => s.showToast);
+
+  const handleCopyProjectLink = async () => {
+    const link = getWorkspaceLink(activeWorkspaceId);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(true);
+      showToast('success', 'Projekt-Link kopiert — einfach im Antigravity-Chat einfügen.');
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      showToast('error', 'Link konnte nicht kopiert werden.');
+    }
+  };
 
   const handleCreateWorkspace = async (e: FormEvent) => {
     e.preventDefault();
@@ -107,6 +124,15 @@ export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
                 ))
               )}
             </select>
+            <button
+              type="button"
+              className="ws-switcher__add"
+              onClick={() => void handleCopyProjectLink()}
+              title="Projekt-Link für Antigravity kopieren"
+              aria-label="Projekt-Link kopieren"
+            >
+              {copiedLink ? <CheckIcon size={14} /> : <LinkIcon size={14} />}
+            </button>
             <button
               type="button"
               className="ws-switcher__add"
