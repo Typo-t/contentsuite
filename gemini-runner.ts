@@ -563,27 +563,26 @@ export function startGeminiWorkflowRun(opts: {
                 flush();
               }
 
-              const parts: GeminiPart[] = [{ text: basePrompt }];
+              const parts: GeminiPart[] = [];
               const currentBatchImg = iterations[i];
               if (currentBatchImg) {
                 const p = readLocalImagePart(opts.rootDir, currentBatchImg);
                 if (p) {
                   parts.push({
-                    text: 'IMAGE 1 — SUBJECT IDENTITY (preserve this exact person: face, bone structure, eyes, nose, lips, skin tone, hair/beard, and age/gender — regardless of what person is in Image 2):',
+                    text: [
+                      'EDIT / RE-PHOTOGRAPH THIS EXACT PERSON FROM THE ATTACHED PHOTO.',
+                      'MANDATORY IDENTITY PRESERVATION: Keep this exact person’s face, jawline, chin, nose, lips, skin tone, facial hair (if clean-shaven keep clean-shaven; if bearded keep their exact beard), hair peeking under any headwear, age, and gender 100% faithful to the attached photo.',
+                      'DO NOT replace the person with someone else. Transform ONLY the outfit, camera angle, pose, lighting, background, and film texture to match the art direction below:',
+                      basePrompt,
+                    ].join('\n\n'),
                   });
                   parts.push(p);
                 }
-              }
-              for (let rIdx = 0; rIdx < Math.min(3, staticRefs.length); rIdx++) {
-                const p = readLocalImagePart(opts.rootDir, staticRefs[rIdx]);
-                if (p) {
-                  parts.push({
-                    text:
-                      currentBatchImg && rIdx === 0
-                        ? 'IMAGE 2 — TARGET STYLE & SCENE REFERENCE (replicate this exact composition, camera angle, lighting, shadows, outfit, background, color grading, and 35mm film grain — replacing the person with the subject from IMAGE 1):'
-                        : `REFERENCE IMAGE ${rIdx + 2}:`,
-                  });
-                  parts.push(p);
+              } else {
+                parts.push({ text: basePrompt });
+                for (let rIdx = 0; rIdx < Math.min(3, staticRefs.length); rIdx++) {
+                  const p = readLocalImagePart(opts.rootDir, staticRefs[rIdx]);
+                  if (p) parts.push(p);
                 }
               }
 
@@ -849,7 +848,7 @@ export function startGeminiWorkflowRun(opts: {
                   state.nodes[nodeId].progressLabel = `Zyklus ${r}/${rounds}`;
                   flush();
                   const rParts: GeminiPart[] = [{ text: improvedPrompt }];
-                  const srcP = readLocalImagePart(opts.rootDir, refImgs[0] || resultImgs[0]);
+                  const srcP = readLocalImagePart(opts.rootDir, resultImgs[0] || refImgs[0]);
                   if (srcP) rParts.push(srcP);
                   const rImg = await callGeminiGenerateContent({
                     apiKey: opts.apiKey,
