@@ -34,7 +34,10 @@ function getNodePreviewText(nodeData: StudioNode['data']): string {
       const grain = config.grainLevel ?? 65;
       const blur = config.motionBlur ?? 18;
       const skin = config.skinDetail ?? 88;
-      return `Korn ${grain}% · Blur ${blur}% · Haut/Falten ${skin}%`;
+      const flash = config.flashIntensity ?? 0;
+      return flash > 0
+        ? `Korn ${grain}% · Blur ${blur}% · Haut ${skin}% · Blitz ${flash}%`
+        : `Korn ${grain}% · Blur ${blur}% · Haut/Falten ${skin}%`;
     }
     case 'webResearch':
       return config.query?.trim() || 'Nutzt verbundenen Text';

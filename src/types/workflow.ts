@@ -83,6 +83,7 @@ export interface NodeConfig {
   grainLevel?: number;
   motionBlur?: number;
   skinDetail?: number;
+  flashIntensity?: number;
   lightingStyle?:
     | 'from-reference'
     | 'diffused-natural'

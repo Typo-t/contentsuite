@@ -908,6 +908,31 @@ export function InspectorPanel() {
             </div>
 
             <div className="field">
+              <div className="slider-head">
+                <label htmlFor="cfg-flash-intensity" className="field__label">
+                  Flashlight / Harte Lichtreflexionen
+                </label>
+                <span className="slider-val">{config.flashIntensity ?? 0}%</span>
+              </div>
+              <input
+                id="cfg-flash-intensity"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                className="slider-input"
+                value={config.flashIntensity ?? 0}
+                onChange={(e) =>
+                  updateNodeConfig(node.id, { flashIntensity: Number(e.target.value) })
+                }
+              />
+              <span className="field__hint">
+                0% = Aus · 30–60% = Dezenter Aufhellblitz &amp; Hautglanz · 70–100% = Harter
+                35mm-Direktblitz mit starken Specular-Reflexionen &amp; Schlagschatten.
+              </span>
+            </div>
+
+            <div className="field">
               <label htmlFor="cfg-lighting-style" className="field__label">
                 Lichtverhältnisse
               </label>

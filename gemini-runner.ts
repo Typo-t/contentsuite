@@ -623,6 +623,7 @@ export function startGeminiWorkflowRun(opts: {
             const grain = Number(cfg.grainLevel ?? 65);
             const blur = Number(cfg.motionBlur ?? 18);
             const skin = Number(cfg.skinDetail ?? 88);
+            const flash = Number(cfg.flashIntensity ?? 0);
             const lightingKey = String(cfg.lightingStyle || 'from-reference');
             const lensKey = String(cfg.lensProfile || 'from-reference');
 
@@ -669,12 +670,22 @@ export function startGeminiWorkflowRun(opts: {
                   ? `natural authentic skin microtexture (${skin}%) with realistic pores, fine wrinkles, and tactile garment folds, no plastic skin`
                   : 'clean natural editorial skin texture without artificial gloss';
 
+            const flashDesc =
+              flash >= 70
+                ? `harsh direct on-camera 35mm xenon flash (${flash}%): intense crisp specular light reflections and raw glossy sheen across forehead, nose bridge, cheekbones, lips, eyewear and fabric highlights, tight hard-edged cast shadow directly behind the subject, authentic inverse-square flash falloff into a darker background (Contax T2 / raw editorial paparazzi flash aesthetic)`
+                : flash >= 35
+                  ? `pronounced direct on-camera fill flash (${flash}%): crisp bright specular skin reflections on nose bridge and cheekbones, sharp pinpoint catchlights in both eyes, distinct compact flash shadow edge behind the subject`
+                  : flash > 0
+                    ? `subtle on-camera fill flash (${flash}%): gentle specular light reflections on skin highlights and crisp eye catchlights without overpowering ambient light`
+                    : '';
+
             const directiveLines = [
               'PHOTOGRAPHIC REALISM & NATURALNESS DIRECTIVES (MANDATORY):',
               lensKey !== 'from-reference' && lensMap[lensKey] ? `- Camera & Lens: ${lensMap[lensKey]}` : '',
               lightingKey !== 'from-reference' && lightingMap[lightingKey]
                 ? `- Lighting: ${lightingMap[lightingKey]}`
                 : '',
+              flashDesc ? `- Flashlight & Specular Reflections: ${flashDesc}` : '',
               `- Expression: ${exprMap[String(cfg.expressionStyle || 'candid-unposed')] || exprMap['candid-unposed']}`,
               `- Skin, Wrinkles & Fabric Details: ${skinDesc}`,
               `- Film Grain: ${grainDesc}`,
@@ -685,7 +696,10 @@ export function startGeminiWorkflowRun(opts: {
               status: 'SUCCESS',
               updatedAt: new Date().toISOString(),
               textOutput: directiveLines.join('\n'),
-              summary: `Korn ${grain}% · Blur ${blur}% · Details ${skin}%`,
+              summary:
+                flash > 0
+                  ? `Korn ${grain}% · Blur ${blur}% · Details ${skin}% · Blitz ${flash}%`
+                  : `Korn ${grain}% · Blur ${blur}% · Details ${skin}%`,
             };
           } else if (node.kind === 'webResearch') {
             const query = String(cfg.query || '').trim() || getUpstreamTexts(nodeId).join(' ');

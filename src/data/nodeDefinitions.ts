@@ -84,6 +84,7 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
       grainLevel: 65,
       motionBlur: 18,
       skinDetail: 88,
+      flashIntensity: 0,
       lightingStyle: 'from-reference',
       expressionStyle: 'candid-unposed',
       lensProfile: 'from-reference',
