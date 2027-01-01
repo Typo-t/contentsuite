@@ -102,11 +102,6 @@ async function callGeminiGenerateContent(params: {
   useGoogleSearch?: boolean;
 }): Promise<{ text: string; images: Array<{ mimeType: string; base64: string }> }> {
   const trimmedKey = params.apiKey.trim();
-  if (trimmedKey.startsWith('AQ.')) {
-    throw new Error(
-      'Dieser Key beginnt mit „AQ.“ (Vertex AI). Bitte nutze einen Google AI Studio Gemini Key (beginnt mit „AIza…“) von aistudio.google.com/apikey.'
-    );
-  }
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     params.model
   )}:generateContent?key=${encodeURIComponent(trimmedKey)}`;

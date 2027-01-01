@@ -165,12 +165,16 @@ export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
           </>
         )}
 
-        {!sseConnected && (
-          <span className="bridge-pill is-offline" title="Lokaler Server nicht verbunden">
-            <span className="bridge-pill__dot" aria-hidden="true" />
-            <span>Offline</span>
-          </span>
-        )}
+        {!sseConnected &&
+          typeof window !== 'undefined' &&
+          (window.location.hostname === 'localhost' ||
+            window.location.hostname === '127.0.0.1' ||
+            window.location.hostname === '::1') && (
+            <span className="bridge-pill is-offline" title="Lokaler Server nicht verbunden">
+              <span className="bridge-pill__dot" aria-hidden="true" />
+              <span>Offline</span>
+            </span>
+          )}
       </div>
 
       <nav className="view-switch" aria-label="Ansicht wechseln">

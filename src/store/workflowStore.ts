@@ -247,9 +247,9 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
 
   return {
     activeView: 'studio',
-    executionMode:
-      (readLS(LS_MODE_KEY, isLocalDevHost() ? 'antigravity' : 'gemini-api') as ExecutionMode) ||
-      'gemini-api',
+    executionMode: isLocalDevHost()
+      ? (readLS(LS_MODE_KEY, 'antigravity') as ExecutionMode) || 'antigravity'
+      : 'gemini-api',
     geminiApiKey: readLS(LS_API_KEY, ''),
     geminiTextModel: readLS(LS_TEXT_MODEL, 'gemini-2.5-flash'),
     geminiImageModel: readLS(LS_IMAGE_MODEL, 'gemini-2.5-flash-image'),
@@ -666,6 +666,11 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
         nodes: serializeNodes(nodes),
         edges: serializeEdges(edges),
       };
+
+      if (!isLocalDevHost()) {
+        const res = await get().runWithGeminiApi();
+        return { ok: res.ok, issues: [], waves: validation.waves };
+      }
 
       try {
         const res = await fetch('/api/workflow', {
