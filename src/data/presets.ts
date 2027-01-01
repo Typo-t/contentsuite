@@ -61,9 +61,10 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
           label: 'Gesichts-Lock (Abstände & Asymmetrie)',
           config: {
             faceLockMode: 'multi-angle-single-person',
-            lockStrength: 'balanced',
+            lockStrength: 'strict-asymmetry',
             antiBeautify: true,
             preserveHairAndBeard: true,
+            eyeRegionLock: true,
           },
         },
       },
@@ -107,7 +108,7 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
           label: 'Auto Referenz-Analyse',
           config: {
             instruction:
-              'Analysiere das AKTUELL verbundene Referenz-Bild (IMAGE) frisch als Art-Director und gib NUR einen präzisen englischen Fotografie-Prompt aus (keine Einleitung, kein Markdown, keine Midjourney-Flags). Ignoriere die Identität/Gesicht/Geschlecht der Person im Referenzbild komplett (die Person kommt aus dem Bulk-Foto!) und beschreibe EXAKT aus dem neuen Referenzbild: (1) Kamerawinkel, Brennweite & Framing, (2) Lichtrichtung, Farbtemperatur & Schattenkontrast, (3) exaktes Outfit, Rüstung/Kleidung, Requisiten & Pose, (4) exakter Hintergrund & Umgebung, (5) analoge Filmtextur.',
+              'Analysiere das AKTUELL verbundene Referenz-Bild (IMAGE) frisch als Art-Director und gib NUR einen präzisen englischen Fotografie-Prompt aus (keine Einleitung, kein Markdown, keine Midjourney-Flags). Ignoriere Identität, Gesicht, Augenform, Augenlider, Augenbrauen & Geschlecht der Person im Referenzbild KOMPLETT (keine Wörter wie almond/piercing eyes; Person & Augenpartie kommen ausschließlich aus dem Bulk-Foto!) und beschreibe EXAKT aus dem neuen Referenzbild: (1) Kamerawinkel, Brennweite & Framing, (2) Lichtrichtung, Farbtemperatur & Schattenkontrast, (3) exaktes Outfit, Kleidung, Requisiten & Pose/Blickrichtung, (4) exakter Hintergrund & Umgebung, (5) analoge Filmtextur.',
             tone: 'editorial',
             outputFormat: 'image-prompt',
           },

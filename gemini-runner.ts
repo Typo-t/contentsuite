@@ -86,7 +86,10 @@ function readLocalImagePart(rootDir: string, urlOrRelPath: string): InlinePart |
 
 function sanitizeAntiSlopPrompt(prompt: string): string {
   return prompt
-    .replace(/\b(hyper-?realistic|flawless|stunning|gorgeous|masterpiece|perfect skin|symmetrical face|8K|4K UHD|UHD)\b/gi, '')
+    .replace(
+      /\b(hyper-?realistic|flawless|stunning|gorgeous|masterpiece|perfect skin|symmetrical face|almond eyes|piercing eyes|doe eyes|hunter eyes|cat eyes|8K|4K UHD|UHD)\b/gi,
+      ''
+    )
     .replace(/--(?:ar|v|style|q|s|chaos)\s+[^\s]+/gi, '')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
@@ -544,14 +547,23 @@ export function startGeminiWorkflowRun(opts: {
             const strict = cfg.lockStrength !== 'balanced';
             const antiBeautify = cfg.antiBeautify !== false;
             const preserveHair = cfg.preserveHairAndBeard !== false;
+            const eyeRegionLock = cfg.eyeRegionLock !== false;
             const isMultiAngle = cfg.faceLockMode !== 'per-photo-batch' && inputImgs.length > 1;
 
             const forensicPrompt = [
               isMultiAngle
                 ? 'All attached photos show the EXACT SAME PERSON from multiple angles. Synthesize ONE unified, clinical forensic 3D facial geometry description across all angles so an image generator preserves their EXACT identity.'
                 : 'Perform a concise, clinical forensic facial geometry description of the person in this photo so an image generator preserves their EXACT identity.',
-              'Measure & describe ONLY objective physical structure (5 crisp bullet points in English):',
-              '- Exact eye spacing (narrow/average/wide interpupillary distance), eye shape, brow thickness/arch, and any subtle left-vs-right eyelid or brow asymmetry.',
+              'Measure & describe ONLY objective physical structure (crisp bullet points in English):',
+              eyeRegionLock
+                ? [
+                    '- PERIORBITAL / EYE-REGION LOCK (HIGHEST PRIORITY):',
+                    '  * Canthal tilt (exact inner-to-outer corner angle: negative/downturned, neutral/horizontal, or slightly positive) and exact eye aperture height (narrow/squinted vs medium vs wide) — NEVER enlarge or tilt upward.',
+                    '  * Upper eyelid crease & hooding (exact visible lid exposure in mm, hooded/deep-set/monolid/prominent, plus exact left-vs-right eyelid asymmetry).',
+                    '  * Eyebrow-to-eye distance (low-set/close vs medium vs high), brow shape (straight/flat vs arched), thickness, density, and inner-brow spacing over the nasal bridge.',
+                    '  * Lower eyelid contour, tear trough, subtle under-eye shadows/creases/aegyo-sal, exact intercanthal eye spacing (relative to one eye width), iris color, and sclera visibility.',
+                  ].join('\n')
+                : '- Exact eye spacing (narrow/average/wide interpupillary distance), eye shape, brow thickness/arch, and any subtle left-vs-right eyelid or brow asymmetry.',
               '- Exact nose bridge width, nose length, tip shape, nostril shape, piercings/marks, and philtrum distance (nose-to-upper-lip ratio).',
               '- Exact mouth width, lip fullness ratio (upper vs lower), chin projection, jawline width/angle, and natural facial asymmetry.',
               '- Exact skin undertone, age estimate, and visible natural marks/freckles/redness/texture.',
@@ -559,7 +571,7 @@ export function startGeminiWorkflowRun(opts: {
                 ? '- Exact hairline, hair texture/color, and exact facial hair state (if clean-shaven state CLEAN-SHAVEN; if bearded describe exact color/density/pattern).'
                 : '',
               antiBeautify
-                ? 'End with one mandatory rule: DO NOT beautify, idealize, slim, or symmetrize this face; preserve every natural proportion and asymmetry verbatim.'
+                ? 'End with one mandatory rule: DO NOT beautify, idealize, enlarge the eyes, lift the eyebrows, erase under-eye creases/hooded lids, slim, or symmetrize this face; preserve every natural proportion and asymmetry verbatim.'
                 : '',
               strict ? 'Be uncompromisingly specific about proportions and natural asymmetries.' : '',
             ]
@@ -774,7 +786,7 @@ export function startGeminiWorkflowRun(opts: {
                 {
                   text: [
                     `MULTI-ANGLE IDENTITY FUSION: All ${batchImages.length} attached photos show the EXACT SAME PERSON from different angles.`,
-                    'MANDATORY IDENTITY & PROPORTION LOCK: Synthesize a true-to-life portrait of THIS EXACT PERSON preserving exact eye spacing, nose-to-lip ratio, natural left/right facial asymmetries, piercings/marks, jawline, skin tone, hair, and age. DO NOT beautify, idealize, or symmetrize.',
+                    'MANDATORY IDENTITY & PERIORBITAL EYE-REGION LOCK: Synthesize a true-to-life portrait of THIS EXACT PERSON. Preserve the EXACT eye region verbatim (canthal tilt, upper eyelid crease/hooding, eyebrow-to-eye distance and shape, lower-lid contour/tear-trough shadows, intercanthal eye spacing, iris color, and left/right eye asymmetry). NEVER enlarge the eyes, lift the eyebrows, smooth under-eye creases, or replace with generic model eyes. Also preserve exact nose-to-lip ratio, jawline, marks/piercings, skin tone, hair, and age.',
                     batchSpecs[0] ? `UNIFIED FORENSIC FACIAL GEOMETRY LOCK:\n${batchSpecs[0]}` : '',
                     'Place this exact person into the outfit, pose, camera angle, lighting, background, and analog film texture described below:',
                     basePrompt,
@@ -822,7 +834,7 @@ export function startGeminiWorkflowRun(opts: {
                     parts.push({
                       text: [
                         'EDIT / RE-PHOTOGRAPH THIS EXACT PERSON FROM THE ATTACHED PHOTO.',
-                        'MANDATORY IDENTITY & PROPORTION LOCK: Keep this exact person’s facial geometry, exact eye spacing, nose-to-lip distance, natural left/right facial asymmetries, jawline, skin tone, facial hair (if clean-shaven keep clean-shaven; if bearded keep exact beard), hair, age, and gender 100% faithful. DO NOT beautify, idealize, or symmetrize the face.',
+                        'MANDATORY IDENTITY & PERIORBITAL EYE-REGION LOCK: Preserve the EXACT eye region verbatim (canthal tilt, upper eyelid crease/hooding, eyebrow-to-eye distance and shape, lower-lid contour/tear-trough shadows, intercanthal eye spacing, iris color, and left/right eye asymmetry). NEVER enlarge the eyes, lift the eyebrows, or replace with generic model eyes. Keep nose-to-lip distance, jawline, skin tone, facial hair (if clean-shaven keep clean-shaven; if bearded keep exact beard), hair, age, and gender 100% faithful. DO NOT beautify, idealize, or symmetrize the face.',
                         currentFaceSpec
                           ? `FORENSIC FACIAL GEOMETRY LOCK FOR THIS EXACT PHOTO:\n${currentFaceSpec}`
                           : '',

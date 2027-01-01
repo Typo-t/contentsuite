@@ -78,6 +78,7 @@ export interface NodeConfig {
   lockStrength?: 'strict-asymmetry' | 'balanced';
   antiBeautify?: boolean;
   preserveHairAndBeard?: boolean;
+  eyeRegionLock?: boolean;
 
   // Realism / Natürlichkeit Control
   grainLevel?: number;

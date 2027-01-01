@@ -841,8 +841,26 @@ export function InspectorPanel() {
                     updateNodeConfig(node.id, { preserveHairAndBeard: e.target.checked })
                   }
                 />
-                <span>Haaransatz, Frisur & Bart exakt beibehalten</span>
+                <span>Haaransatz, Frisur &amp; Bart exakt beibehalten</span>
               </label>
+            </div>
+
+            <div className="field">
+              <label className="toggle-row" htmlFor="cfg-eye-region-lock">
+                <input
+                  id="cfg-eye-region-lock"
+                  type="checkbox"
+                  checked={config.eyeRegionLock !== false}
+                  onChange={(e) =>
+                    updateNodeConfig(node.id, { eyeRegionLock: e.target.checked })
+                  }
+                />
+                <span>Augenpartie-Lock (Canthal Tilt, Lider, Brauen &amp; Unterlid)</span>
+              </label>
+              <span className="field__hint">
+                Verhindert „Model-Augen“: fixiert exakte Lid-Neigung, Schlupflid/Falte, Brauen-Abstand,
+                Unterlid-Schatten &amp; Links/Rechts-Asymmetrie.
+              </span>
             </div>
           </>
         )}

@@ -70,6 +70,7 @@ export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
       lockStrength: 'strict-asymmetry',
       antiBeautify: true,
       preserveHairAndBeard: true,
+      eyeRegionLock: true,
     },
   },
   realismControl: {
