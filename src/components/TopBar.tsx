@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useWorkflowStore } from '../store/workflowStore';
 import { getWorkspaceLink } from '../utils/workspaceLink';
 import {
   BrandMarkIcon,
   CheckIcon,
   FolderIcon,
+  InstallAppIcon,
   KeyIcon,
   LinkIcon,
   PlayApproveIcon,
@@ -14,6 +15,11 @@ import {
   SunMoonIcon,
   UndoIcon,
 } from './Icons';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface TopBarProps {
   onApprove: () => void;
@@ -47,7 +53,34 @@ export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
   const [creatingWs, setCreatingWs] = useState(false);
   const [newWsName, setNewWsName] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const showToast = useWorkflowStore((s) => s.showToast);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      showToast('success', 'Content Suite Studio wurde als App installiert.');
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, [showToast]);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const handleCopyProjectLink = async () => {
     const link = getWorkspaceLink(activeWorkspaceId);
@@ -233,6 +266,18 @@ export function TopBar({ onApprove, onOpenSettings, isSaving }: TopBarProps) {
               <RedoIcon size={17} />
             </button>
           </div>
+        )}
+
+        {installPrompt && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--compact"
+            onClick={() => void handleInstallPwa()}
+            title="Als eigenständige App installieren (PWA)"
+          >
+            <InstallAppIcon size={15} />
+            <span>App installieren</span>
+          </button>
         )}
 
         <button
