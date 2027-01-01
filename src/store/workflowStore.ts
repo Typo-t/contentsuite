@@ -22,6 +22,7 @@ import type {
 } from '../types/workflow';
 import { validateConnection, validateWorkflow, type ValidationIssue } from '../utils/dag';
 import { readWorkspaceIdFromUrl, syncWorkspaceUrl } from '../utils/workspaceLink';
+import { startBrowserGeminiWorkflowRun } from '../lib/browserGeminiRunner';
 
 interface HistorySnapshot {
   nodes: StudioNode[];
@@ -195,6 +196,12 @@ const LS_API_KEY = 'studio_gemini_api_key';
 const LS_TEXT_MODEL = 'studio_gemini_text_model';
 const LS_IMAGE_MODEL = 'studio_gemini_image_model';
 
+function isLocalDevHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+}
+
 function readLS(key: string, fallback: string): string {
   try {
     return window.localStorage.getItem(key) || fallback;
@@ -240,7 +247,9 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
 
   return {
     activeView: 'studio',
-    executionMode: (readLS(LS_MODE_KEY, 'antigravity') as ExecutionMode) || 'antigravity',
+    executionMode:
+      (readLS(LS_MODE_KEY, isLocalDevHost() ? 'antigravity' : 'gemini-api') as ExecutionMode) ||
+      'gemini-api',
     geminiApiKey: readLS(LS_API_KEY, ''),
     geminiTextModel: readLS(LS_TEXT_MODEL, 'gemini-2.5-flash'),
     geminiImageModel: readLS(LS_IMAGE_MODEL, 'gemini-2.5-flash-image'),
@@ -740,6 +749,67 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
         edges: serializeEdges(edges),
       };
 
+      const runInBrowser = () => {
+        showToast('success', 'Browser-Direktlauf gestartet — Live-Status läuft.');
+        startBrowserGeminiWorkflowRun({
+          apiKey: geminiApiKey.trim(),
+          workflow: payload,
+          textModel: geminiTextModel,
+          imageModel: geminiImageModel,
+          onStateChange: (nextState) => {
+            get().setRunState(nextState);
+          },
+          onComplete: (finalState) => {
+            const newItems: LibraryItem[] = [];
+            for (const [nId, nRes] of Object.entries(finalState.nodes)) {
+              if (nRes.status !== 'SUCCESS') continue;
+              const nodeMeta = payload.nodes.find((n) => n.id === nId);
+              if (!nodeMeta) continue;
+              if (nodeMeta.kind === 'imageGenerate' || nodeMeta.kind === 'outputGallery') {
+                const imgs = nRes.imageUrls?.length
+                  ? nRes.imageUrls
+                  : nRes.imageUrl
+                    ? [nRes.imageUrl]
+                    : [];
+                imgs.forEach((imgUrl, idx) => {
+                  newItems.push({
+                    id: `${finalState.runId}-${nId}-${idx}`,
+                    runId: finalState.runId || 'browser-run',
+                    nodeId: nId,
+                    title:
+                      imgs.length > 1 ? `${nodeMeta.label} #${idx + 1}` : nodeMeta.label,
+                    kind: 'image',
+                    workspaceId: payload.workspaceId || activeWorkspaceId,
+                    workspaceName: payload.workspaceName || 'Studio',
+                    workflowName: payload.workflowName,
+                    createdAt: new Date().toISOString(),
+                    tags: ['browser-run'],
+                    imageUrl: imgUrl,
+                    textOutput: nRes.textOutput,
+                  });
+                });
+              }
+            }
+            if (newItems.length > 0) {
+              set((s) => ({
+                libraryItems: [...newItems, ...s.libraryItems].slice(0, 80),
+              }));
+            }
+            if (finalState.status === 'SUCCESS') {
+              get().showToast('success', 'Workflow erfolgreich im Browser abgeschlossen.');
+            } else {
+              const firstErr = Object.values(finalState.nodes).find((n) => n.error)?.error;
+              get().showToast('error', firstErr || 'Workflow mit Fehler beendet.');
+            }
+          },
+        });
+        return { ok: true };
+      };
+
+      if (!isLocalDevHost()) {
+        return runInBrowser();
+      }
+
       try {
         await fetch('/api/workflow', {
           method: 'POST',
@@ -760,6 +830,10 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
           }),
         });
 
+        if (res.status === 404 || res.status === 405) {
+          return runInBrowser();
+        }
+
         if (!res.ok) {
           const err = (await res.json().catch(() => ({}))) as { error?: string };
           throw new Error(err.error || `Start fehlgeschlagen (HTTP ${res.status})`);
@@ -767,6 +841,9 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
         showToast('success', 'Direkter Gemini-API-Lauf gestartet — Live-Status läuft.');
         return { ok: true };
       } catch (err) {
+        if (err instanceof TypeError) {
+          return runInBrowser();
+        }
         showToast('error', err instanceof Error ? err.message : 'Direkt-Lauf fehlgeschlagen.');
         return { ok: false };
       }

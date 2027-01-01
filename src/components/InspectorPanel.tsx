@@ -22,6 +22,12 @@ export function InspectorPanel() {
   const node = selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) : null;
   const isOpen = Boolean(node);
 
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === '::1');
+
   const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !node) return;
@@ -35,30 +41,37 @@ export function InspectorPanel() {
         reader.readAsDataURL(file);
       });
 
-      try {
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filename: file.name, dataUrl }),
-        });
-        if (!res.ok) throw new Error('local-fallback');
-        const json = (await res.json()) as {
-          url: string;
-          relativePath: string;
-          filename: string;
-        };
-        updateNodeConfig(node.id, {
-          imageUrl: json.url,
-          imagePath: json.relativePath,
-          imageName: file.name,
-        });
-      } catch {
-        // Static GitHub Pages fallback: store Data-URL directly in browser state
+      if (!isLocalHost) {
         updateNodeConfig(node.id, {
           imageUrl: dataUrl,
           imagePath: file.name,
           imageName: file.name,
         });
+      } else {
+        try {
+          const res = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, dataUrl }),
+          });
+          if (!res.ok) throw new Error('local-fallback');
+          const json = (await res.json()) as {
+            url: string;
+            relativePath: string;
+            filename: string;
+          };
+          updateNodeConfig(node.id, {
+            imageUrl: json.url,
+            imagePath: json.relativePath,
+            imageName: file.name,
+          });
+        } catch {
+          updateNodeConfig(node.id, {
+            imageUrl: dataUrl,
+            imagePath: file.name,
+            imageName: file.name,
+          });
+        }
       }
       showToast('success', `Bild „${file.name}“ geladen.`);
     } catch (err) {
@@ -83,27 +96,36 @@ export function InspectorPanel() {
           reader.onerror = () => reject(new Error(`„${file.name}“ konnte nicht gelesen werden.`));
           reader.readAsDataURL(file);
         });
-        try {
-          const res = await fetch('/api/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ filename: file.name, dataUrl }),
-          });
-          if (!res.ok) throw new Error('local-fallback');
-          const json = (await res.json()) as { url: string; relativePath: string };
-          uploaded.push({
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            url: json.url,
-            path: json.relativePath,
-            name: file.name,
-          });
-        } catch {
+        if (!isLocalHost) {
           uploaded.push({
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             url: dataUrl,
             path: file.name,
             name: file.name,
           });
+        } else {
+          try {
+            const res = await fetch('/api/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ filename: file.name, dataUrl }),
+            });
+            if (!res.ok) throw new Error('local-fallback');
+            const json = (await res.json()) as { url: string; relativePath: string };
+            uploaded.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              url: json.url,
+              path: json.relativePath,
+              name: file.name,
+            });
+          } catch {
+            uploaded.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              url: dataUrl,
+              path: file.name,
+              name: file.name,
+            });
+          }
         }
       }
 
