@@ -2,6 +2,250 @@ import type { WorkflowPreset } from '../types/workflow';
 
 export const WORKFLOW_PRESETS: WorkflowPreset[] = [
   {
+    id: 'modelshoots-bulk-ref',
+    title: 'Modelshoots: Bulk → Referenz-Look',
+    subtitle: 'Multi-Angle Gesichts-Lock + Natürlichkeit + Auto Referenz-Analyse → 2K Studio-Shots',
+    badge: '9 Nodes',
+    nodes: [
+      {
+        id: 'groupBox-101',
+        type: 'groupBox',
+        position: { x: -15, y: -122 },
+        zIndex: -1,
+        style: { width: 1620, height: 760 },
+        data: {
+          kind: 'groupBox',
+          label: 'Bulk → Referenz-Look (Universal)',
+          config: {
+            annotation:
+              'Beliebige Hauptbilder in Bulk legen → alle werden im exakten Look des Referenz-Shots gerendert',
+            groupTint: 'amber',
+          },
+        },
+      },
+      {
+        id: 'imageBatch-101',
+        type: 'imageBatch',
+        position: { x: 20, y: 40 },
+        data: {
+          kind: 'imageBatch',
+          label: 'Bulk: Hauptbilder',
+          config: {
+            batchImages: [],
+            batchMode: 'sequential',
+          },
+        },
+      },
+      {
+        id: 'imageInput-101',
+        type: 'imageInput',
+        position: { x: 20, y: 320 },
+        data: {
+          kind: 'imageInput',
+          label: 'Referenz Shot (Ziel-Look)',
+          config: {
+            imageUrl: '',
+            imagePath: '',
+            imageName: '',
+            caption:
+              'Dieses Bild bestimmt Look, Licht, Pose, Outfit, Kamera & Filmkorn für alle Bulk-Bilder',
+          },
+        },
+      },
+      {
+        id: 'faceLock-105',
+        type: 'faceLock',
+        position: { x: 411, y: -80 },
+        data: {
+          kind: 'faceLock',
+          label: 'Gesichts-Lock (Abstände & Asymmetrie)',
+          config: {
+            faceLockMode: 'multi-angle-single-person',
+            lockStrength: 'balanced',
+            antiBeautify: true,
+            preserveHairAndBeard: true,
+          },
+        },
+      },
+      {
+        id: 'realismControl-104',
+        type: 'realismControl',
+        position: { x: 414, y: 196 },
+        data: {
+          kind: 'realismControl',
+          label: 'Natürlichkeit & Kamera',
+          config: {
+            grainLevel: 65,
+            motionBlur: 18,
+            skinDetail: 90,
+            lightingStyle: 'from-reference',
+            expressionStyle: 'candid-unposed',
+            lensProfile: 'from-reference',
+          },
+        },
+      },
+      {
+        id: 'shot-brief',
+        type: 'textInput',
+        position: { x: 350, y: 430 },
+        data: {
+          kind: 'textInput',
+          label: 'Zusatz-Wunsch (optional)',
+          config: {
+            text: 'Übernimm exakt den Look, das Licht, die Kameraperspektive, das Outfit, den Hintergrund und die analoge 35mm-Textur aus dem Referenz Shot — aber mit der exakten Person aus dem jeweiligen Bulk-Bild.',
+            contentPillar: 'identity',
+            audience: 'Modelshoots / Editorial',
+          },
+        },
+      },
+      {
+        id: 'shot-prompt-builder',
+        type: 'llmText',
+        position: { x: 670, y: 370 },
+        data: {
+          kind: 'llmText',
+          label: 'Auto Referenz-Analyse',
+          config: {
+            instruction:
+              'Analysiere das AKTUELL verbundene Referenz-Bild (IMAGE) frisch als Art-Director und gib NUR einen präzisen englischen Fotografie-Prompt aus (keine Einleitung, kein Markdown, keine Midjourney-Flags). Ignoriere die Identität/Gesicht/Geschlecht der Person im Referenzbild komplett (die Person kommt aus dem Bulk-Foto!) und beschreibe EXAKT aus dem neuen Referenzbild: (1) Kamerawinkel, Brennweite & Framing, (2) Lichtrichtung, Farbtemperatur & Schattenkontrast, (3) exaktes Outfit, Rüstung/Kleidung, Requisiten & Pose, (4) exakter Hintergrund & Umgebung, (5) analoge Filmtextur.',
+            tone: 'editorial',
+            outputFormat: 'image-prompt',
+          },
+        },
+      },
+      {
+        id: 'shot-render',
+        type: 'imageGenerate',
+        position: { x: 894, y: -17 },
+        data: {
+          kind: 'imageGenerate',
+          label: 'Bulk → Referenz-Look',
+          config: {
+            prompt:
+              'STRICT IDENTITY + STYLE TRANSFER: Preserve 100% of the facial identity, bone structure, skin tone, hair/beard, and natural features of the person in IMAGE 1 (Bulk Subject). Place that exact person into the EXACT visual world, camera angle, lighting, shadow contrast, outfit, background, and raw 35mm analog film texture of IMAGE 2 (Target Style Reference). Unretouched photographic realism, visible skin pores, zero plastic AI smoothing.',
+            aspectRatio: '1:1',
+            imageSize: '2K',
+            stylePreset: 'clean-studio',
+            brandColorHint: 'Exakt aus dem Referenz Shot übernehmen',
+          },
+        },
+      },
+      {
+        id: 'styleReview-102',
+        type: 'styleReview',
+        position: { x: 1080, y: 370 },
+        data: {
+          kind: 'styleReview',
+          label: 'KI-Review (Style & Identität)',
+          config: {
+            reviewCriteria:
+              'Prüfe NUR ob Outfit, Pose, Licht, Hintergrund und 35mm-Look zum Referenz-Shot passen — die Person/das Gesicht MUSS aber vom Bulk-Foto stammen (NICHT vom Schauspieler im Referenzbild!).',
+            injectTargetNodeId: '',
+            reviewRounds: 1,
+          },
+        },
+      },
+      {
+        id: 'outputGallery-103',
+        type: 'outputGallery',
+        position: { x: 1300, y: 40 },
+        data: {
+          kind: 'outputGallery',
+          label: 'Fertige Bulk-Shots',
+          config: {
+            exportLabel: 'Modelshoots Bulk-Ergebnisse',
+          },
+        },
+      },
+    ],
+    edges: [
+      {
+        id: 'e-ref-to-analyzer',
+        source: 'imageInput-101',
+        sourceHandle: 'out-image',
+        target: 'shot-prompt-builder',
+        targetHandle: 'in-image',
+      },
+      {
+        id: 'e-brief-to-analyzer',
+        source: 'shot-brief',
+        sourceHandle: 'out-text',
+        target: 'shot-prompt-builder',
+        targetHandle: 'in-text',
+      },
+      {
+        id: 'e-bulk-to-facelock',
+        source: 'imageBatch-101',
+        sourceHandle: 'out-image',
+        target: 'faceLock-105',
+        targetHandle: 'in-image',
+      },
+      {
+        id: 'e-facelock-to-render',
+        source: 'faceLock-105',
+        sourceHandle: 'out-image',
+        target: 'shot-render',
+        targetHandle: 'in-ref',
+      },
+      {
+        id: 'e-facelock-text-to-render',
+        source: 'faceLock-105',
+        sourceHandle: 'out-text',
+        target: 'shot-render',
+        targetHandle: 'in-prompt',
+      },
+      {
+        id: 'e-realism-to-render',
+        source: 'realismControl-104',
+        sourceHandle: 'out-text',
+        target: 'shot-render',
+        targetHandle: 'in-prompt',
+      },
+      {
+        id: 'e-prompt-to-render',
+        source: 'shot-prompt-builder',
+        sourceHandle: 'out-text',
+        target: 'shot-render',
+        targetHandle: 'in-prompt',
+      },
+      {
+        id: 'e-render-to-review',
+        source: 'shot-render',
+        sourceHandle: 'out-image',
+        target: 'styleReview-102',
+        targetHandle: 'in-image',
+      },
+      {
+        id: 'e-ref-to-review',
+        source: 'imageInput-101',
+        sourceHandle: 'out-image',
+        target: 'styleReview-102',
+        targetHandle: 'in-ref',
+      },
+      {
+        id: 'e-prompt-to-review',
+        source: 'shot-prompt-builder',
+        sourceHandle: 'out-text',
+        target: 'styleReview-102',
+        targetHandle: 'in-prompt',
+      },
+      {
+        id: 'e-render-to-output',
+        source: 'shot-render',
+        sourceHandle: 'out-image',
+        target: 'outputGallery-103',
+        targetHandle: 'in-image',
+      },
+      {
+        id: 'e-review-to-output',
+        source: 'styleReview-102',
+        sourceHandle: 'out-text',
+        target: 'outputGallery-103',
+        targetHandle: 'in-text',
+      },
+    ],
+  },
+  {
     id: 'analog-editorial-hero',
     title: '35mm Editorial Hero Shot',
     subtitle: 'Dein Foto + kurze Outfit/Szene-Idee → realistischer Low-Angle 35mm-Look',
